@@ -658,6 +658,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GridRoadblock (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7706807339142390800, guid: 379062292be64fc38a95ba29737fac05, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7706807339142390801, guid: 379062292be64fc38a95ba29737fac05, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.84111
@@ -1606,7 +1610,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -4320558180572046448, guid: fec19312014be744faee7e30e70729c7, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8851522807220058065, guid: fec19312014be744faee7e30e70729c7, type: 3}
       propertyPath: m_LocalScale.x
@@ -2896,6 +2900,10 @@ PrefabInstance:
     - target: {fileID: 7706807339142390800, guid: 379062292be64fc38a95ba29737fac05, type: 3}
       propertyPath: m_Name
       value: GridRoadblock
+      objectReference: {fileID: 0}
+    - target: {fileID: 7706807339142390800, guid: 379062292be64fc38a95ba29737fac05, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7706807339142390801, guid: 379062292be64fc38a95ba29737fac05, type: 3}
       propertyPath: m_LocalScale.x
