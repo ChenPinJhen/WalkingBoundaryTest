@@ -2,11 +2,20 @@
 
 [原始碼](../Assets/WalkingBoundary.cs) 負責三種路線、邊界顯示與越界畫面。表格略過空白行和單獨的區塊括號。
 
+## Hybrid 的 5 × 4 → 4 × 3 → 1 × 1
+
+- 第 203–207 行定義 5 × 4 的初始區域、4 × 3 的交接區域，以及自由走動階段。長方形以控制器原點為中心。
+- 第 209–233 行使用半長來計算內縮，半寬比半長多 0.5 公尺。半長由 2 降到 1.5 時，半寬由 2.5 降到 2，得到 4 × 3。
+- 第 236–238 行讓走廊沿著 (4, 0, −3) 的方向，從左上走向右下。全長是 4 × 3 長方形的對角線 5 公尺，腳步仍依 Path Inset 與邊界保持一段距離。
+- 第 256–282 行用同一個中心和方向檢查目前區域及下一個預計尺寸。兩者的網格都應隱藏才套用內縮。到達 4 × 3 後，切換成對角線模式。
+- 對角線階段使用原有的直線折返判定，兩端朝中心縮短。半長到 0.5 公尺時，半寬也由 GetHalfWidth 限制在 0.5 公尺，最後得到 1 × 1 公尺。
+- 第 489–494 行讓模型以 5 × 4 作為 Hybrid 的縮放基準，並讀取當前區域的尺寸與旋轉。
+
 ## 收縮流程
 
 - 方形走近網格時先登記本次收縮。直線與混合斜線在折返時登記。當前尺寸在這一刻保持不變。
 - 下一步會把相同的頭顯位置分別投進目前區域與預計縮小的區域。兩者都離開網格顯示帶並保留 2 公分緩衝時，才在網格隱藏的那一幀套用尺寸。下一次看到網格時，已經是縮小後的位置。
-- 模型讀取同一個已生效的區域尺寸。這個流程隱藏的是網格，場景模型若在視野內，仍可能看出尺寸切換。
+- 模型從收縮登記當下開始平滑縮放。網格採用新尺寸時，模型會繼續原本的動畫。
 - 以方形半邊 2.5 公尺、每邊縮 0.125 公尺、顯示距離 0.6 公尺為例，退到 X = 1.8 時舊網格已隱藏，但新邊界距離只剩 0.575 公尺，所以先等待。退到 X = 1.7 時新邊界距離為 0.675 公尺，才會套用收縮。
 
 ## Inspector 與欄位
@@ -168,214 +177,213 @@
 | 197 | `extent = targetExtent = StartingExtent;` | 讓目前半長與目標半長都回到初始半長，清除尚未套用的收縮。 |
 | 198 | `direction = 1;` | 初始方向為本地正 Z。 |
 | 199 | `waitingAtStart = true;` | 重新要求直線先到達負端起點。 |
-| 200 | `UpdateLayout();` | 依初始資料更新模型排列。 |
-| 203 | `private bool IsSquare => route == Route.Square \|\| route == Route.Hybrid && !hybridDiagonal;` | 當路線是 Square，或 Hybrid 正處於方形階段時，使用方形行為。 |
-| 204 | `private float SquareHalf => Mathf.Max(0.5f, squareSize * 0.5f);` | 方形全邊長乘 0.5 取得半邊長，至少 0.5 公尺。 |
-| 205 | `private float StartingExtent => IsSquare ? SquareHalf : route == Route.Hybrid` | 起始半長先依是否方形選擇，若是方形就直接取半邊長。 |
-| 206 | `? Mathf.Max(0.5f, (SquareHalf - 0.5f) * Mathf.Sqrt(2f)) : Mathf.Max(0.25f, straightLength * 0.5f);` | 斜線用角落區中心到原中心的對角距離。一般直線用全長除以 2。 |
-| 207 | `private float HalfWidth => GetHalfWidth(extent);` | 取得當前半寬。 |
-| 208 | `private float GetHalfWidth(float halfLength) => IsSquare ? halfLength : route == Route.Hybrid` | 用指定半長預測當前或收縮後的半寬。 |
-| 209 | `? Mathf.Min(halfLength, Mathf.Max(0.5f, straightWidth * 0.5f)) : Mathf.Max(0.25f, straightWidth * 0.5f);` | 混合斜線的寬度可能隨長度收縮，一般直線仍維持固定寬度。 |
-| 210 | `private float MinimumExtent => route == Route.Straight` | 決定收縮下限，先區分一般直線與另外兩種路線。 |
-| 211 | `? Mathf.Clamp(minimumSize * 0.5f, 0.25f, StartingExtent) : 0.5f;` | 一般直線以設定的最小全長除以 2 並限制於合理範圍，其餘固定半長 0.5。 |
-| 212 | `private Vector3 AreaCenter => GetAreaCenter(extent);` | 取得當前區域中心。 |
-| 213 | `private Vector3 GetAreaCenter(float halfLength) => route == Route.Hybrid && IsSquare` | 用指定半長預測中心。 |
-| 214 | `? new Vector3(halfLength - SquareHalf, 0f, SquareHalf - halfLength) : Vector3.zero;` | 混合方形的中心隨收縮移向左上角。 |
-| 215 | `private Quaternion AreaRotation => route == Route.Hybrid && hybridDiagonal` | 只有混合斜線需要旋轉地面座標系。 |
-| 216 | `? Quaternion.Euler(0f, 135f, 0f) : Quaternion.identity;` | 繞 Y 軸轉 135°，使正 Z 行進方向朝原方形的右下角。 |
-| 217 | `private float PathExtent => extent - Mathf.Clamp(pathInset, 0f, extent * 0.45f);` | 腳步端點在邊界前預留 pathInset，預留量上限是半長的 45%。 |
-| 218 | `private float Tolerance => Mathf.Clamp(arrivalTolerance, 0.05f, PathExtent * 0.45f);` | 限制折返容許誤差，避免路線很短時起點和終點判定重疊。 |
-| 220 | `public void SetHybridDiagonal(bool diagonal)` | 提供 Inspector 或腳本切換混合階段。 |
-| 222 | `if (route != Route.Hybrid \|\| hybridDiagonal == diagonal)` | 若不是 Hybrid 或已經在要求的階段，就不重設。 |
-| 223 | `return;` | 結束這次切換。 |
-| 224 | `hybridDiagonal = diagonal;` | 記錄要使用的階段。 |
-| 225 | `if (Application.isPlaying && gridRoot != null)` | 僅在 Play 且執行物件已建立時立即重設。 |
-| 226 | `ResetRoute();` | 重算所選階段起始狀態。編輯時只儲存變數供下次 Play。 |
-| 229 | `private void LateUpdate()` | Unity 在本幀 Update 後呼叫，這裡讀頭顯位置並處理邊界。 |
+| 201 | `UpdateLayout();` | 依初始資料更新模型排列。 |
+
+| 209 | `private float SquareHalf => Mathf.Max(0.5f, squareSize * 0.5f);` | 方形全邊長乘 0.5 取得半邊長，至少 0.5 公尺。 |
+
+| 217 | `private float HalfWidth => GetHalfWidth(extent);` | 取得當前半寬。 |
+
+| 237 | `private Quaternion AreaRotation => route == Route.Hybrid && hybridDiagonal` | 只有混合斜線需要旋轉地面座標系。 |
+
+| 240 | `private float PathExtent => extent - Mathf.Clamp(pathInset, 0f, extent * 0.45f);` | 腳步端點在邊界前預留 pathInset，預留量上限是半長的 45%。 |
+| 241 | `private float Tolerance => Mathf.Clamp(arrivalTolerance, 0.05f, PathExtent * 0.45f);` | 限制折返容許誤差，避免路線很短時起點和終點判定重疊。 |
+| 243 | `public void SetHybridDiagonal(bool diagonal)` | 提供 Inspector 或腳本切換混合階段。 |
+| 245 | `if (route != Route.Hybrid \|\| hybridDiagonal == diagonal)` | 若不是 Hybrid 或已經在要求的階段，就不重設。 |
+| 246 | `return;` | 結束這次切換。 |
+| 247 | `hybridDiagonal = diagonal;` | 記錄要使用的階段。 |
+| 248 | `if (Application.isPlaying && gridRoot != null)` | 僅在 Play 且執行物件已建立時立即重設。 |
+| 249 | `ResetRoute();` | 重算所選階段起始狀態。編輯時只儲存變數供下次 Play。 |
+| 252 | `private void LateUpdate()` | Unity 在本幀 Update 後呼叫，這裡讀頭顯位置並處理邊界。 |
 
 ## 收縮等待與網格可見性
 
 | 行 | C# 原始碼 | 中文解釋 |
 | ---: | --- | --- |
-| 231 | `if (route != activeRoute \|\| hybridDiagonal != activeHybridDiagonal)` | 檢查使用者的模式或階段是否和上次套用的不同。 |
-| 232 | `ResetRoute();` | 若已變更就從該階段起始尺寸重設。 |
-| 234 | `Vector3 headPosition = transform.InverseTransformPoint(headset.position);` | 把頭顯世界位置轉換成邊界控制器本地位置。 |
-| 235 | `Vector3 local = ToAreaPosition(headPosition, extent);` | 用當前尺寸換算成區域座標。 |
-| 236 | `if (extent != targetExtent)` | 目前半長與目標不同表示還在做收縮動畫。 |
-| 238 | `if (IsClearOfGrid(local, extent) &&` | 先確認體驗者已離開目前網格的顯示範圍。 |
-| 239 | `IsClearOfGrid(ToAreaPosition(headPosition, targetExtent), targetExtent))` | 也要確認同一位置在收縮後仍不會顯示網格。 |
-| 241 | `// Both layouts are hidden from this position. Apply the new size before rendering.` | 註解說明尺寸在渲染前一次套用。 |
-| 242 | `HideUnused(panels, 0);` | 先停用所有網格面。 |
-| 243 | `extent = targetExtent;` | 採用新的半長。 |
-| 244 | `UpdateLayout();` | 同步更新腳步和網格。模型跟隨元件會讀取這個新尺寸。 |
-| 245 | `local = ToAreaPosition(headPosition, extent);` | 用新中心及尺寸重新計算頭顯的區域座標。 |
-| 248 | `else if (route == Route.Hybrid && IsSquare && extent <= MinimumExtent)` | 若混合的方形階段已收縮完成到最小值，就進入交接。 |
-| 250 | `SetHybridDiagonal(true);` | 切到斜線階段並重設版面。 |
-| 251 | `local = ToAreaPosition(headPosition, extent);` | 混合路線切換後，重新換算中心和方向。 |
-| 253 | `else if (IsSquare)` | 若尚未切換且當前是方形，使用靠近事件。 |
-| 255 | `if (NearestEdgeDistance(local, extent) <= RevealThreshold(extent))` | 方形靠近任意一面到達顯示門檻時登記收縮。 |
-| 256 | `QueueShrink();` | 寫入目標尺寸，等體驗者退回後才套用。 |
-| 258 | `else` | 其他情況是一般直線或混合斜線。 |
-| 260 | `TrackStraight(new Vector2(local.x, local.z));` | 非方形路線仍使用折返位置作為觸發條件。 |
-| 263 | `UpdateVisibility(local);` | 用更新後的座標決定顯示哪面及是否越界。 |
-| 266 | `private Vector3 ToAreaPosition(Vector3 position, float halfLength) =>` | 定義把控制器本地座標轉成區域座標的工具。 |
-| 267 | `Quaternion.Inverse(AreaRotation) * (position - GetAreaCenter(halfLength));` | 扣掉該尺寸的區域中心，再反轉區域旋轉。 |
-| 269 | `private float NearestEdgeDistance(Vector3 position, float halfLength) =>` | 定義頭顯到最近邊界的有號距離。 |
-| 270 | `Mathf.Min(GetHalfWidth(halfLength) - Mathf.Abs(position.x), halfLength - Mathf.Abs(position.z));` | 取左右和前後的最小距離。負值表示越界。 |
-| 272 | `private float RevealThreshold(float halfLength) =>` | 依指定半長計算目前或預計的顯示門檻。 |
-| 273 | `Mathf.Min(revealDistance, 0.85f * Mathf.Min(GetHalfWidth(halfLength), halfLength));` | 門檻最多為最短半邊的 85%，讓很小的區域也有隱藏網格的中心區。 |
-| 275 | `private bool IsClearOfGrid(Vector3 position, float halfLength) =>` | 檢查頭顯是否已離開指定尺寸下的網格顯示帶。 |
-| 276 | `NearestEdgeDistance(position, halfLength) > RevealThreshold(halfLength) + 0.02f;` | 在顯示門檻以內側再留 2 公分緩衝。 |
-| 278 | `private void UpdateVisibility(Vector3 position)` | 定義網格顯示和越界畫面的方法。 |
-| 280 | `float left = HalfWidth + position.x;` | 計算左邊有號距離。位置的 X 越負就越靠近左邊。 |
-| 281 | `float right = HalfWidth - position.x;` | 計算右邊有號距離。位置的 X 越正就越靠近右邊。 |
-| 282 | `float near = extent + position.z;` | 計算負 Z 端有號距離。 |
-| 283 | `float far = extent - position.z;` | 計算正 Z 端有號距離。 |
-| 284 | `float nearest = Mathf.Min(Mathf.Min(left, right), Mathf.Min(near, far));` | 選出四邊最小的有號距離。負值表示至少跨出一邊。 |
-| 285 | `float threshold = RevealThreshold(extent);` | 依當前尺寸算網格顯示門檻。 |
-| 286 | `int visible = -1;` | 以 −1 表示本幀沒有要顯示的面。 |
-| 287 | `if (nearest <= threshold)` | 進入顯示距離時才把索引改成有效值。 |
-| 288 | `visible = nearest == left ? 0 : nearest == right ? 1 : nearest == near ? 2 : 3;` | 按照左、右、近、遠對應 0 到 3。等距時先選前面列出的那面。 |
-| 289 | `for (int i = 0; i < panels.Count; i++)` | 逐一檢查四個實例。 |
-| 291 | `if (panels[i].gameObject.activeSelf != (i == visible))` | 比較目前 Active 狀態和應有狀態，只有不一致時才切換。 |
-| 292 | `panels[i].gameObject.SetActive(i == visible);` | 只啟用選到的面，其餘保持隱藏。 |
-| 294 | `SetOutsideView(solidColorOutside && nearest < 0f);` | 當開關已開且最小距離小於零時，顯示越界純色。 |
+| 254 | `if (route != activeRoute \|\| hybridDiagonal != activeHybridDiagonal)` | 檢查使用者的模式或階段是否和上次套用的不同。 |
+| 255 | `ResetRoute();` | 若已變更就從該階段起始尺寸重設。 |
+| 257 | `Vector3 headPosition = transform.InverseTransformPoint(headset.position);` | 把頭顯世界位置轉換成邊界控制器本地位置。 |
+
+| 261 | `if (extent != targetExtent)` | 目前半長與目標不同表示還在做收縮動畫。 |
+| 263 | `if (IsClearOfGrid(local, extent) &&` | 先確認體驗者已離開目前網格的顯示範圍。 |
+
+| 266 | `// Both layouts are hidden from this position. Apply the new size before rendering.` | 註解說明尺寸在渲染前一次套用。 |
+| 267 | `HideUnused(panels, 0);` | 先停用所有網格面。 |
+| 268 | `extent = targetExtent;` | 採用新的半長。 |
+| 269 | `UpdateLayout();` | 同步更新腳步和網格。模型跟隨元件會讀取這個新尺寸。 |
+
+| 275 | `SetHybridDiagonal(true);` | 切到斜線階段並重設版面。 |
+
+| 280 | `if (NearestEdgeDistance(local, extent) <= RevealThreshold(extent))` | 方形靠近任意一面到達顯示門檻時登記收縮。 |
+| 281 | `QueueShrink();` | 寫入目標尺寸，等體驗者退回後才套用。 |
+| 283 | `else` | 其他情況是一般直線或混合斜線。 |
+| 285 | `TrackStraight(new Vector2(local.x, local.z));` | 非方形路線仍使用折返位置作為觸發條件。 |
+| 288 | `UpdateVisibility(local);` | 用更新後的座標決定顯示哪面及是否越界。 |
+
+| 294 | `private float NearestEdgeDistance(Vector3 position, float halfLength) =>` | 定義頭顯到最近邊界的有號距離。 |
+| 295 | `Mathf.Min(GetHalfWidth(halfLength) - Mathf.Abs(position.x), halfLength - Mathf.Abs(position.z));` | 取左右和前後的最小距離。負值表示越界。 |
+| 297 | `private float RevealThreshold(float halfLength) =>` | 依指定半長計算目前或預計的顯示門檻。 |
+| 298 | `Mathf.Min(revealDistance, 0.85f * Mathf.Min(GetHalfWidth(halfLength), halfLength));` | 門檻最多為最短半邊的 85%，讓很小的區域也有隱藏網格的中心區。 |
+| 300 | `private bool IsClearOfGrid(Vector3 position, float halfLength) =>` | 檢查頭顯是否已離開指定尺寸下的網格顯示帶。 |
+| 301 | `NearestEdgeDistance(position, halfLength) > RevealThreshold(halfLength) + 0.02f;` | 在顯示門檻以內側再留 2 公分緩衝。 |
+| 303 | `private void UpdateVisibility(Vector3 position)` | 定義網格顯示和越界畫面的方法。 |
+| 305 | `float left = HalfWidth + position.x;` | 計算左邊有號距離。位置的 X 越負就越靠近左邊。 |
+| 306 | `float right = HalfWidth - position.x;` | 計算右邊有號距離。位置的 X 越正就越靠近右邊。 |
+| 307 | `float near = extent + position.z;` | 計算負 Z 端有號距離。 |
+| 308 | `float far = extent - position.z;` | 計算正 Z 端有號距離。 |
+| 309 | `float nearest = Mathf.Min(Mathf.Min(left, right), Mathf.Min(near, far));` | 選出四邊最小的有號距離。負值表示至少跨出一邊。 |
+| 310 | `float threshold = RevealThreshold(extent);` | 依當前尺寸算網格顯示門檻。 |
+| 311 | `int visible = -1;` | 以 −1 表示本幀沒有要顯示的面。 |
+| 312 | `if (nearest <= threshold)` | 進入顯示距離時才把索引改成有效值。 |
+| 313 | `visible = nearest == left ? 0 : nearest == right ? 1 : nearest == near ? 2 : 3;` | 按照左、右、近、遠對應 0 到 3。等距時先選前面列出的那面。 |
+| 314 | `for (int i = 0; i < panels.Count; i++)` | 逐一檢查四個實例。 |
+| 316 | `if (panels[i].gameObject.activeSelf != (i == visible))` | 比較目前 Active 狀態和應有狀態，只有不一致時才切換。 |
+| 317 | `panels[i].gameObject.SetActive(i == visible);` | 只啟用選到的面，其餘保持隱藏。 |
+| 319 | `SetOutsideView(solidColorOutside && nearest < 0f);` | 當開關已開且最小距離小於零時，顯示越界純色。 |
 
 ## 越界畫面
 
 | 行 | C# 原始碼 | 中文解釋 |
 | ---: | --- | --- |
-| 297 | `private void SetOutsideView(bool outside)` | 定義相機純色切換及還原。 |
-| 299 | `foreach (var entry in cameraViews)` | 巡覽初始化時保留的每個相機及設定。 |
-| 301 | `Camera camera = entry.Key;` | 從字典項目取相機物件。 |
-| 302 | `if (camera == null)` | 若相機已不存在就跳過。 |
-| 303 | `continue;` | 繼續檢查下一台。 |
-| 304 | `var original = entry.Value;` | 取得相機的原始遮罩、清除方式與顏色。 |
-| 305 | `if (outside)` | 已判定越界時執行顏色覆蓋。 |
-| 307 | `camera.cullingMask = 0;` | 遮罩清零，讓這台相機不繪製場景圖層。 |
-| 308 | `camera.clearFlags = CameraClearFlags.SolidColor;` | 相機清除方式改成純色背景。 |
-| 309 | `camera.backgroundColor = outsideColor;` | 套上 Inspector 指定顏色。 |
-| 311 | `else if (outsideViewActive)` | 若現在沒越界但上次有，就執行還原。 |
-| 313 | `camera.cullingMask = original.mask;` | 恢復原本要渲染的圖層。 |
-| 314 | `camera.clearFlags = original.flags;` | 恢復原本的清除方式，例如天空盒。 |
-| 315 | `camera.backgroundColor = original.color;` | 恢復原背景色。 |
-| 318 | `outsideViewActive = outside;` | 記下本幀狀態供下一幀比較。 |
+| 322 | `private void SetOutsideView(bool outside)` | 定義相機純色切換及還原。 |
+| 324 | `foreach (var entry in cameraViews)` | 巡覽初始化時保留的每個相機及設定。 |
+| 326 | `Camera camera = entry.Key;` | 從字典項目取相機物件。 |
+| 327 | `if (camera == null)` | 若相機已不存在就跳過。 |
+| 328 | `continue;` | 繼續檢查下一台。 |
+| 329 | `var original = entry.Value;` | 取得相機的原始遮罩、清除方式與顏色。 |
+| 330 | `if (outside)` | 已判定越界時執行顏色覆蓋。 |
+| 332 | `camera.cullingMask = 0;` | 遮罩清零，讓這台相機不繪製場景圖層。 |
+| 333 | `camera.clearFlags = CameraClearFlags.SolidColor;` | 相機清除方式改成純色背景。 |
+| 334 | `camera.backgroundColor = outsideColor;` | 套上 Inspector 指定顏色。 |
+| 336 | `else if (outsideViewActive)` | 若現在沒越界但上次有，就執行還原。 |
+| 338 | `camera.cullingMask = original.mask;` | 恢復原本要渲染的圖層。 |
+| 339 | `camera.clearFlags = original.flags;` | 恢復原本的清除方式，例如天空盒。 |
+| 340 | `camera.backgroundColor = original.color;` | 恢復原背景色。 |
+| 343 | `outsideViewActive = outside;` | 記下本幀狀態供下一幀比較。 |
 
 ## 直線折返與待縮尺寸
 
 | 行 | C# 原始碼 | 中文解釋 |
 | ---: | --- | --- |
-| 321 | `private void TrackStraight(Vector2 position)` | 定義直線和混合斜線的折返判定。 |
-| 323 | `if (Mathf.Abs(position.x) > HalfWidth)` | 頭顯的橫向位置超出半寬時不接受抵達。 |
-| 324 | `return;` | 本幀結束路線進度判斷。 |
-| 326 | `if (waitingAtStart)` | 若本階段剛開始，必須先走到起點。 |
-| 328 | `if (position.y * direction <= -PathExtent + Tolerance)` | 把位置乘目前方向後，檢查是否已走到負端路徑附近。 |
-| 329 | `waitingAtStart = false;` | 抵達後解除等待，開始接受另一端的折返。 |
-| 330 | `return;` | 此幀只判起點。 |
-| 333 | `if (position.y * direction >= PathExtent - Tolerance)` | 沿目前方向走進正端允許誤差內時視為到達。 |
-| 335 | `direction = -direction;` | 把方向正負號反轉。 |
-| 336 | `QueueShrink();` | 把這次折返登記為待套用的收縮。 |
-| 337 | `UpdateLayout();` | 立即更新腳步朝向。 |
-| 341 | `private void QueueShrink()` | 計算下一次收縮要使用的尺寸。 |
-| 343 | `targetExtent = Mathf.Max(MinimumExtent, extent - Mathf.Max(0f, shrinkStep));` | 從半長減去每次縮減量，並限制在最小尺寸以上。 |
+| 346 | `private void TrackStraight(Vector2 position)` | 定義直線和混合斜線的折返判定。 |
+| 348 | `if (Mathf.Abs(position.x) > HalfWidth)` | 頭顯的橫向位置超出半寬時不接受抵達。 |
+| 349 | `return;` | 本幀結束路線進度判斷。 |
+| 351 | `if (waitingAtStart)` | 若本階段剛開始，必須先走到起點。 |
+| 353 | `if (position.y * direction <= -PathExtent + Tolerance)` | 把位置乘目前方向後，檢查是否已走到負端路徑附近。 |
+| 354 | `waitingAtStart = false;` | 抵達後解除等待，開始接受另一端的折返。 |
+| 355 | `return;` | 此幀只判起點。 |
+| 358 | `if (position.y * direction >= PathExtent - Tolerance)` | 沿目前方向走進正端允許誤差內時視為到達。 |
+| 360 | `direction = -direction;` | 把方向正負號反轉。 |
+| 361 | `QueueShrink();` | 把這次折返登記為待套用的收縮。 |
+| 362 | `UpdateLayout();` | 立即更新腳步朝向。 |
+| 366 | `private void QueueShrink()` | 計算下一次收縮要使用的尺寸。 |
+| 368 | `targetExtent = Mathf.Max(MinimumExtent, extent - Mathf.Max(0f, shrinkStep));` | 從半長減去每次縮減量，並限制在最小尺寸以上。 |
 
 ## 排版與模型生成
 
 | 行 | C# 原始碼 | 中文解釋 |
 | ---: | --- | --- |
-| 346 | `private void UpdateLayout()` | 定義把當前狀態套到場景物件的函式。 |
-| 348 | `guideRoot.SetLocalPositionAndRotation(AreaCenter, AreaRotation);` | 讓腳步根物件套用區域中心和旋轉。 |
-| 349 | `gridRoot.SetLocalPositionAndRotation(AreaCenter, AreaRotation);` | 讓網格根物件使用同一個中心和旋轉。 |
-| 350 | `int stepCount = Layout(extent, HalfWidth, IsSquare, direction, PlaceStep, PlacePanel);` | 呼叫通用排版，傳入實際生成腳步和網格的函式，取得需要的腳步數量。 |
-| 351 | `HideUnused(steps, footsteps != null ? stepCount : 0);` | 關掉超出數量的舊腳步。來源空白時全部關掉。 |
-| 354 | `private int Layout(float length, float width, bool square, int heading,` | 定義排版輸入的半長、半寬、方形開關和前進方向。 |
-| 355 | `Action<int, Vector3, float> placeStep, Action<int, Vector3, Vector3> placePanel)` | 兩個 Action 是回呼。排版只提供位置資料，呼叫方決定生成實體或畫 Gizmos。 |
-| 357 | `int stepCount = 0;` | 從沒有腳步開始計數。 |
-| 358 | `if (!square)` | 只有非方形階段需要排腳步。 |
-| 360 | `float path = length - Mathf.Clamp(pathInset, 0f, length * 0.45f);` | 用半長扣掉端點內縮，取得腳步最遠的位置。 |
-| 361 | `stepCount = Mathf.Clamp(Mathf.RoundToInt(2f * path / Mathf.Max(0.2f, footstepSpacing)) + 1, 2, 256);` | 以路徑全長除以間距估算數量。加 1 含兩端，並限制為 2 到 256。 |
-| 362 | `for (int i = 0; i < stepCount; i++)` | 遍歷所有腳步索引。 |
-| 364 | `float z = Mathf.Lerp(-path, path, (float)i / (stepCount - 1)) * heading;` | 以索引除以數量減 1 得到 0 到 1，再內插負端到正端位置。乘方向可把排列反轉。 |
-| 365 | `placeStep(i, new Vector3(0f, 0f, z), heading > 0 ? 0f : 180f);` | 回呼接收索引、位於中線的位置和 0° 或 180° 的方向。 |
-| 369 | `placePanel(0, new Vector3(-width, 0f, -length), new Vector3(-width, 0f, length));` | 供應左側網格的兩端點，索引 0。 |
-| 370 | `placePanel(1, new Vector3(width, 0f, length), new Vector3(width, 0f, -length));` | 供應右側網格的兩端點，索引 1。 |
-| 371 | `placePanel(2, new Vector3(width, 0f, -length), new Vector3(-width, 0f, -length));` | 供應負 Z 端網格的兩端點，索引 2。 |
-| 372 | `placePanel(3, new Vector3(-width, 0f, length), new Vector3(width, 0f, length));` | 供應正 Z 端網格的兩端點，索引 3。 |
-| 373 | `return stepCount;` | 回傳本次排版的腳步數目。 |
-| 376 | `private void PlaceStep(int index, Vector3 position, float yaw)` | 定義更新 Play 中單一腳步的方法。 |
-| 378 | `if (footsteps == null)` | 未指定腳步模型時不生成。 |
-| 379 | `return;` | 直接返回。 |
-| 381 | `if (index == steps.Count)` | 索引等於現有數量，代表需要補一個新實例。 |
-| 382 | `steps.Add(Instantiate(footsteps, guideRoot).transform);` | 複製腳步模型當作群組子物件，保存 Transform。 |
-| 384 | `Transform step = steps[index];` | 從清單取出這一個腳步。 |
-| 385 | `step.localPosition = position + Vector3.up * 0.015f;` | 離地 0.015 公尺，可減少腳步和地面同高造成的閃爍。 |
-| 386 | `step.localRotation = Quaternion.Euler(0f, yaw + footstepYaw, 0f);` | 把路徑方向加上腳步模型校正角，套為 Y 軸旋轉。 |
-| 387 | `step.gameObject.SetActive(true);` | 啟用這個腳步。 |
-| 390 | `private void PlacePanel(int index, Vector3 start, Vector3 end)` | 定義更新單面實體網格的方法。start 與 end 是本地端點。 |
-| 392 | `if (index == panels.Count)` | 遇到尚未生成的面時才建立物件。 |
-| 394 | `GameObject panel = new("Grid Panel");` | 建立網格面的父物件。 |
-| 395 | `panel.transform.SetParent(gridRoot, false);` | 把它放在邊界網格群組底下。 |
-| 396 | `panel.SetActive(false);` | 初始隱藏，之後由距離判定啟用。 |
-| 397 | `GameObject mesh = new("Mesh");` | 建立實際渲染的子物件。 |
-| 398 | `mesh.transform.SetParent(panel.transform, false);` | 掛到這一面底下以便與外層定位分開。 |
-| 399 | `mesh.transform.localRotation = panelRotation;` | 將來源網格旋轉成寬度沿 X。 |
-| 400 | `mesh.transform.localPosition = Vector3.up * (panelSize.y * 0.5f) - panelCenter;` | 抵銷模型中心偏移，再抬半個模型高度，使底部落在群組地面。 |
-| 401 | `mesh.AddComponent<MeshFilter>().sharedMesh = panelMesh;` | 加入 MeshFilter 並指定共享的網格資料。 |
-| 402 | `MeshRenderer renderer = mesh.AddComponent<MeshRenderer>();` | 加入 MeshRenderer 讓這個模型可被繪製。 |
-| 403 | `renderer.sharedMaterials = panelMaterials;` | 連接來源材質，使四面共用同一外觀。 |
-| 404 | `renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;` | 停用網格投射陰影。 |
-| 405 | `panels.Add(panel.transform);` | 保存這一面以供之後移動及縮放。 |
-| 408 | `Transform instance = panels[index];` | 從清單取得已存在或剛建立的那面。 |
-| 409 | `Vector3 edge = end - start;` | 以終點減起點得到邊的方向與長度。 |
-| 410 | `instance.localPosition = (start + end) * 0.5f;` | 以兩端平均取得邊的中點。 |
-| 411 | `instance.localRotation = Quaternion.LookRotation(Vector3.Cross(Vector3.up, edge));` | 用上方向與邊向量的叉積求板面法線，再建立旋轉。 |
-| 412 | `instance.localScale = new Vector3(edge.magnitude / panelSize.x, gridHeight / panelSize.y, 1f);` | 以目標邊長和高度各除以來源寬高，得到 X 和 Y 倍率，厚度不變。 |
-| 416 | `private static void HideUnused(List<Transform> objects, int used)` | 定義隱藏多餘實例的小工具。 |
-| 418 | `for (int i = used; i < objects.Count; i++)` | 從仍使用數量的位置開始巡覽後面的索引。 |
-| 419 | `objects[i].gameObject.SetActive(false);` | 停用每個多餘實例，以便未來重用。 |
+| 371 | `private void UpdateLayout()` | 定義把當前狀態套到場景物件的函式。 |
+
+| 376 | `HideUnused(steps, footsteps != null ? stepCount : 0);` | 關掉超出數量的舊腳步。來源空白時全部關掉。 |
+| 379 | `private int Layout(float length, float width, int heading,` | 共用排版接收半長、半寬與直線行走方向。 |
+| 380 | `Action<int, Vector3, float> placeStep, Action<int, Vector3, Vector3> placePanel, bool preview = false)` | 兩個 Action 是回呼。排版只提供位置資料，呼叫方決定生成實體或畫 Gizmos。 |
+| 382 | `int stepCount = IsHybridRectangle ? LayoutZigzag(length, width, placeStep, preview) : 0;` | Hybrid 長方形階段先排列 Z 字型腳步。 |
+| 383 | `if (!IsFreeWalk)` | 一般或斜向直線階段排列直線腳步。 |
+| 385 | `float path = length - Mathf.Clamp(pathInset, 0f, length * 0.45f);` | 用半長扣掉端點內縮，取得腳步最遠的位置。 |
+| 386 | `stepCount = Mathf.Clamp(Mathf.RoundToInt(2f * path / Mathf.Max(0.2f, footstepSpacing)) + 1, 2, 256);` | 以路徑全長除以間距估算數量。加 1 含兩端，並限制為 2 到 256。 |
+| 387 | `for (int i = 0; i < stepCount; i++)` | 遍歷所有腳步索引。 |
+| 389 | `float z = Mathf.Lerp(-path, path, (float)i / (stepCount - 1)) * heading;` | 以索引除以數量減 1 得到 0 到 1，再內插負端到正端位置。乘方向可把排列反轉。 |
+| 390 | `placeStep(i, new Vector3(0f, 0f, z), heading > 0 ? 0f : 180f);` | 回呼接收索引、位於中線的位置和 0° 或 180° 的方向。 |
+| 394 | `placePanel(0, new Vector3(-width, 0f, -length), new Vector3(-width, 0f, length));` | 供應左側網格的兩端點，索引 0。 |
+| 395 | `placePanel(1, new Vector3(width, 0f, length), new Vector3(width, 0f, -length));` | 供應右側網格的兩端點，索引 1。 |
+| 396 | `placePanel(2, new Vector3(width, 0f, -length), new Vector3(-width, 0f, -length));` | 供應負 Z 端網格的兩端點，索引 2。 |
+| 397 | `placePanel(3, new Vector3(-width, 0f, length), new Vector3(width, 0f, length));` | 供應正 Z 端網格的兩端點，索引 3。 |
+| 398 | `return stepCount;` | 回傳本次排版的腳步數目。 |
+| 401 | `private void PlaceStep(int index, Vector3 position, float yaw)` | 定義更新 Play 中單一腳步的方法。 |
+| 403 | `if (footsteps == null)` | 未指定腳步模型時不生成。 |
+| 404 | `return;` | 直接返回。 |
+| 406 | `if (index == steps.Count)` | 索引等於現有數量，代表需要補一個新實例。 |
+| 407 | `steps.Add(Instantiate(footsteps, guideRoot).transform);` | 複製腳步模型當作群組子物件，保存 Transform。 |
+| 409 | `Transform step = steps[index];` | 從清單取出這一個腳步。 |
+| 410 | `step.localPosition = position + Vector3.up * 0.015f;` | 離地 0.015 公尺，可減少腳步和地面同高造成的閃爍。 |
+| 411 | `step.localRotation = Quaternion.Euler(0f, yaw + footstepYaw, 0f);` | 把路徑方向加上腳步模型校正角，套為 Y 軸旋轉。 |
+| 412 | `step.gameObject.SetActive(true);` | 啟用這個腳步。 |
+| 415 | `private void PlacePanel(int index, Vector3 start, Vector3 end)` | 定義更新單面實體網格的方法。start 與 end 是本地端點。 |
+| 417 | `if (index == panels.Count)` | 遇到尚未生成的面時才建立物件。 |
+| 419 | `GameObject panel = new("Grid Panel");` | 建立網格面的父物件。 |
+| 420 | `panel.transform.SetParent(gridRoot, false);` | 把它放在邊界網格群組底下。 |
+| 421 | `panel.SetActive(false);` | 初始隱藏，之後由距離判定啟用。 |
+| 422 | `GameObject mesh = new("Mesh");` | 建立實際渲染的子物件。 |
+| 423 | `mesh.transform.SetParent(panel.transform, false);` | 掛到這一面底下以便與外層定位分開。 |
+| 424 | `mesh.transform.localRotation = panelRotation;` | 將來源網格旋轉成寬度沿 X。 |
+| 425 | `mesh.transform.localPosition = Vector3.up * (panelSize.y * 0.5f) - panelCenter;` | 抵銷模型中心偏移，再抬半個模型高度，使底部落在群組地面。 |
+| 426 | `mesh.AddComponent<MeshFilter>().sharedMesh = panelMesh;` | 加入 MeshFilter 並指定共享的網格資料。 |
+| 427 | `MeshRenderer renderer = mesh.AddComponent<MeshRenderer>();` | 加入 MeshRenderer 讓這個模型可被繪製。 |
+| 428 | `renderer.sharedMaterials = panelMaterials;` | 連接來源材質，使四面共用同一外觀。 |
+| 429 | `renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;` | 停用網格投射陰影。 |
+| 430 | `panels.Add(panel.transform);` | 保存這一面以供之後移動及縮放。 |
+| 433 | `Transform instance = panels[index];` | 從清單取得已存在或剛建立的那面。 |
+| 434 | `Vector3 edge = end - start;` | 以終點減起點得到邊的方向與長度。 |
+| 435 | `instance.localPosition = (start + end) * 0.5f;` | 以兩端平均取得邊的中點。 |
+| 436 | `instance.localRotation = Quaternion.LookRotation(Vector3.Cross(Vector3.up, edge));` | 用上方向與邊向量的叉積求板面法線，再建立旋轉。 |
+| 437 | `instance.localScale = new Vector3(edge.magnitude / panelSize.x, gridHeight / panelSize.y, 1f);` | 以目標邊長和高度各除以來源寬高，得到 X 和 Y 倍率，厚度不變。 |
+| 441 | `private static void HideUnused(List<Transform> objects, int used)` | 定義隱藏多餘實例的小工具。 |
+| 443 | `for (int i = used; i < objects.Count; i++)` | 從仍使用數量的位置開始巡覽後面的索引。 |
+| 444 | `objects[i].gameObject.SetActive(false);` | 停用每個多餘實例，以便未來重用。 |
 
 ## Scene 預覽
 
 | 行 | C# 原始碼 | 中文解釋 |
 | ---: | --- | --- |
-| 422 | `#if UNITY_EDITOR` | 開始 Editor 專用的 Gizmos 預覽。 |
-| 423 | `private void OnDrawGizmos()` | Scene 視窗要求畫 Gizmos 時呼叫。 |
-| 425 | `if (Application.isPlaying \|\| !enabled \|\| !showScenePreview)` | 如果正在 Play、元件沒啟用或預覽已關閉，就不要畫。 |
-| 426 | `return;` | 結束這次繪圖。 |
-| 428 | `Matrix4x4 world = transform.localToWorldMatrix * Matrix4x4.Rotate(AreaRotation);` | 組合控制器的世界矩陣與路線朝向，使預覽跟著物件移動及旋轉。 |
-| 429 | `MeshFilter[] stepMeshes = footsteps != null ? footsteps.GetComponentsInChildren<MeshFilter>() : null;` | 有腳步來源時取出其子 MeshFilter，沒有時記為 null。 |
-| 430 | `Mesh grid = WalkingGridPreview.FindPanel(gridModel);` | 透過共用的編輯器工具取得可畫的直立網格。 |
-| 431 | `Matrix4x4 oldMatrix = Gizmos.matrix;` | 記住原本的 Gizmos 矩陣。 |
-| 432 | `Color oldColor = Gizmos.color;` | 記住原本的 Gizmos 顏色。 |
-| 433 | `float previewWidth = IsSquare ? StartingExtent : route == Route.Hybrid` | 方形預覽寬等於起始半長，其他模式分開算。 |
-| 434 | `? Mathf.Min(StartingExtent, Mathf.Max(0.5f, straightWidth * 0.5f)) : HalfWidth;` | 混合斜線依該階段的起始半長限制寬度，一般直線使用 HalfWidth。 |
-| 435 | `Layout(StartingExtent, previewWidth, IsSquare, 1,` | 以起始半長、寬度與方向呼叫和 Play 共用的 Layout。 |
-| 436 | `(_, position, yaw) =>` | 第一個 lambda 準備畫腳步。底線代表不需要腳步索引。 |
-| 438 | `if (stepMeshes == null)` | 沒有腳步 MeshFilter 時無法畫預覽模型。 |
-| 439 | `return;` | 只跳過這個腳步的繪圖。 |
-| 441 | `Gizmos.color = new Color(1f, 0.75f, 0.2f);` | 把腳步預覽顏色設為黃色。 |
-| 442 | `Matrix4x4 step = world * Matrix4x4.TRS(position + Vector3.up * 0.015f,` | 建立腳步姿勢的矩陣，位置和執行時同樣略微離地。 |
-| 443 | `Quaternion.Euler(0f, yaw + footstepYaw, 0f), footsteps.transform.localScale);` | 設定腳步朝向和來源模型縮放。 |
-| 444 | `foreach (MeshFilter filter in stepMeshes)` | 逐一巡覽腳步來源的 MeshFilter。 |
-| 446 | `if (filter.sharedMesh == null)` | 若此 Filter 沒有 Mesh 就不能畫。 |
-| 447 | `continue;` | 略過這個 Filter。 |
-| 449 | `Gizmos.matrix = step * footsteps.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;` | 把子網格先換算到腳步來源本地，然後由腳步矩陣轉到預覽世界座標。 |
-| 450 | `Gizmos.DrawMesh(filter.sharedMesh);` | 繪出該子網格。 |
-| 452 | `},` | 結束腳步 lambda，接下來提供網格 lambda。 |
-| 453 | `(_, start, end) =>` | 第二個 lambda 接收網格兩端，底線代表不需索引。 |
-| 455 | `if (grid == null)` | 找不到來源網格時不畫這面。 |
-| 456 | `return;` | 結束這次網格繪圖。 |
-| 458 | `Vector3 edge = end - start;` | 以終點減起點取得邊方向。 |
-| 459 | `Matrix4x4 panel = world * Matrix4x4.TRS((start + end) * 0.5f,` | 準備以兩端中點為位置的預覽矩陣，並轉到世界座標。 |
-| 460 | `Quaternion.LookRotation(Vector3.Cross(Vector3.up, edge)), Vector3.one);` | 使用與實體網格相同的法線計算，暫時不縮放。 |
-| 461 | `WalkingGridPreview.DrawPanel(grid, panel, edge.magnitude, gridHeight, new Color(0.2f, 0.8f, 1f, 0.55f));` | 交由預覽工具縮放到邊長及高度，以半透明藍色畫出。 |
-| 462 | `});` | 結束網格 lambda 及 Layout 呼叫。 |
-| 463 | `Gizmos.matrix = oldMatrix;` | 還原原本 Gizmos 變換，避免影響其他腳本。 |
-| 464 | `Gizmos.color = oldColor;` | 還原原本 Gizmos 顏色。 |
-| 466 | `#endif` | 結束 Editor 專用預覽程式。 |
-| 468 | `// Ground dimensions are in boundary-local X and Z, before applying the area's rotation.` | 尺寸使用區域未旋轉前的本地 X、Z。 |
-| 469 | `public Vector2 AuthoredAreaSize => route == Route.Straight` | 公開原始版面的全寬和全長，用來計算模型縮放倍率。 |
-| 470 | `? new Vector2(Mathf.Max(0.5f, straightWidth), Mathf.Max(0.5f, straightLength))` | 直線使用 Inspector 的初始寬、長，下限為 0.5 公尺。 |
-| 471 | `: Vector2.one * (2f * SquareHalf);` | Square 和 Hybrid 的模型基準都是初始方形。 |
-| 473 | `public (Vector3 center, Quaternion rotation, Vector2 size) CurrentArea =>` | 公開當前區域的中心、旋轉與大小。 |
-| 474 | `(AreaCenter, AreaRotation, new Vector2(2f * HalfWidth, 2f * extent));` | 使用跟網格一致的中心與旋轉，並將半寬與半長加倍。 |
+| 447 | `#if UNITY_EDITOR` | 開始 Editor 專用的 Gizmos 預覽。 |
+| 448 | `private void OnDrawGizmos()` | Scene 視窗要求畫 Gizmos 時呼叫。 |
+| 450 | `if (Application.isPlaying \|\| !enabled \|\| !showScenePreview)` | 如果正在 Play、元件沒啟用或預覽已關閉，就不要畫。 |
+| 451 | `return;` | 結束這次繪圖。 |
+| 453 | `Matrix4x4 world = transform.localToWorldMatrix * Matrix4x4.Rotate(AreaRotation);` | 組合控制器的世界矩陣與路線朝向，使預覽跟著物件移動及旋轉。 |
+| 454 | `MeshFilter[] stepMeshes = footsteps != null ? footsteps.GetComponentsInChildren<MeshFilter>() : null;` | 有腳步來源時取出其子 MeshFilter，沒有時記為 null。 |
+| 455 | `Mesh grid = WalkingGridPreview.FindPanel(gridModel);` | 透過共用的編輯器工具取得可畫的直立網格。 |
+| 456 | `Matrix4x4 oldMatrix = Gizmos.matrix;` | 記住原本的 Gizmos 矩陣。 |
+| 457 | `Color oldColor = Gizmos.color;` | 記住原本的 Gizmos 顏色。 |
+
+| 460 | `(_, position, yaw) =>` | 第一個 lambda 準備畫腳步。底線代表不需要腳步索引。 |
+| 462 | `if (stepMeshes == null)` | 沒有腳步 MeshFilter 時無法畫預覽模型。 |
+| 463 | `return;` | 只跳過這個腳步的繪圖。 |
+| 465 | `Gizmos.color = new Color(1f, 0.75f, 0.2f);` | 把腳步預覽顏色設為黃色。 |
+| 466 | `Matrix4x4 step = world * Matrix4x4.TRS(position + Vector3.up * 0.015f,` | 建立腳步姿勢的矩陣，位置和執行時同樣略微離地。 |
+| 467 | `Quaternion.Euler(0f, yaw + footstepYaw, 0f), footsteps.transform.localScale);` | 設定腳步朝向和來源模型縮放。 |
+| 468 | `foreach (MeshFilter filter in stepMeshes)` | 逐一巡覽腳步來源的 MeshFilter。 |
+| 470 | `if (filter.sharedMesh == null)` | 若此 Filter 沒有 Mesh 就不能畫。 |
+| 471 | `continue;` | 略過這個 Filter。 |
+| 473 | `Gizmos.matrix = step * footsteps.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;` | 把子網格先換算到腳步來源本地，然後由腳步矩陣轉到預覽世界座標。 |
+| 474 | `Gizmos.DrawMesh(filter.sharedMesh);` | 繪出該子網格。 |
+| 476 | `},` | 結束腳步 lambda，接下來提供網格 lambda。 |
+| 477 | `(_, start, end) =>` | 第二個 lambda 接收網格兩端，底線代表不需索引。 |
+| 479 | `if (grid == null)` | 找不到來源網格時不畫這面。 |
+| 480 | `return;` | 結束這次網格繪圖。 |
+| 482 | `Vector3 edge = end - start;` | 以終點減起點取得邊方向。 |
+| 483 | `Matrix4x4 panel = world * Matrix4x4.TRS((start + end) * 0.5f,` | 準備以兩端中點為位置的預覽矩陣，並轉到世界座標。 |
+| 484 | `Quaternion.LookRotation(Vector3.Cross(Vector3.up, edge)), Vector3.one);` | 使用與實體網格相同的法線計算，暫時不縮放。 |
+| 485 | `WalkingGridPreview.DrawPanel(grid, panel, edge.magnitude, gridHeight, new Color(0.2f, 0.8f, 1f, 0.55f));` | 交由預覽工具縮放到邊長及高度，以半透明藍色畫出。 |
+| 486 | `}, preview: true);` | 結束網格 lambda 及 Layout 呼叫。 |
+| 487 | `Gizmos.matrix = oldMatrix;` | 還原原本 Gizmos 變換，避免影響其他腳本。 |
+| 488 | `Gizmos.color = oldColor;` | 還原原本 Gizmos 顏色。 |
+| 490 | `#endif` | 結束 Editor 專用預覽程式。 |
+| 492 | `// Ground dimensions are in boundary-local X and Z, before applying the area's rotation.` | 尺寸使用區域未旋轉前的本地 X、Z。 |
+| 493 | `public Vector2 AuthoredAreaSize => route == Route.Straight` | 公開原始版面的全寬和全長，用來計算模型縮放倍率。 |
+| 494 | `? new Vector2(Mathf.Max(0.5f, straightWidth), Mathf.Max(0.5f, straightLength))` | 直線使用 Inspector 的初始寬、長，下限為 0.5 公尺。 |
+
+| 497 | `public (Vector3 center, Quaternion rotation, Vector2 size) CurrentArea =>` | 公開當前區域的中心、旋轉與大小。 |
+
+## Hybrid 長方形的 Z 字腳步
+
+ZigzagPoint（第 503 行）計算七個路徑點。以目前場景的邊界旋轉換算，從畫面下方中央出發，第一段走向世界負 X，第二段走向世界正 X，之後左右交錯向前。AdvanceZigzag（第 512 行）檢查是否進入該段終點的左或右側網格顯示帶，並用 Arrival Tolerance 檢查沿路線向前的位置。兩個條件都滿足才前進一段。
+
+LayoutZigzag（第 528 行）在 Play 時只畫當前一段，Scene Gizmos 則預覽完整六段。網格隱藏後收縮時，當前段會沿用新尺寸重新排列。長方形收至 4 × 3 公尺且完成最後一段後，才接到對角線往返。
+
+## 模型縮放與網格更新時機
+
+CurrentModelScale 讀取已生效的尺寸。TargetModelScale 使用 QueueShrink 預先登記的尺寸，讓模型先平滑縮小，網格仍等退回內側才移動。Hybrid 在斜線交接時保留 4 × 3 的模型尺寸及長方形階段的朝向。
+
+## 天花板網格
+
+Show Ceiling Grid 開啟時，使用與牆相同的網格，旋轉 90 度成為水平面。Ceiling Height 是天花板的初始本地高度，預設 2.5 公尺。寬與長沿用當前邊界尺寸。模型的 Y 軸收縮時，天花板相對於具固定世界高度的地板，其垂直距離會同步乘上模型的 Y 倍率。Grid Height 控制牆網高度。頭顯進入 Ceiling Reveal Distance 時，天花板會參與最近一面的選擇。頭顯高於當前天花板高度即視為越界，使用同一個 Outside Color。收縮套用前也會檢查頭顯已離開天花板顯示距離。

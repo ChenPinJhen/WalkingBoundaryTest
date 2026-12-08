@@ -33,6 +33,16 @@ public sealed class WalkingBoundary : MonoBehaviour
     [Min(0f), SerializeField] private float revealDistance = 0.6f;
     [Min(0.1f), SerializeField] private float gridHeight = 2f;
 
+    [Header("天花板網格")]
+    [SerializeField] private bool showCeilingGrid = true;
+    [Tooltip("模型尚未收縮時，天花板距邊界物件原點的高度。")]
+    [Min(0.1f), SerializeField] private float ceilingHeight = 2.5f;
+    private float modelCeilingScale = 1f;
+    private float modelFloorHeight;
+    private float CurrentCeilingHeight => modelFloorHeight + (ceilingHeight - modelFloorHeight) * modelCeilingScale;
+    [Min(0f), SerializeField] private float ceilingRevealDistance = 0.2f;
+    private const int CeilingPanelIndex = 4;
+
     [Header("越界畫面")]
     [SerializeField] private bool solidColorOutside = true;
     [SerializeField] private Color outsideColor = Color.white;
@@ -197,23 +207,46 @@ public sealed class WalkingBoundary : MonoBehaviour
         extent = targetExtent = StartingExtent;
         direction = 1;
         waitingAtStart = true;
+        zigzagSegment = 0;
         UpdateLayout();
     }
 
-    private bool IsSquare => route == Route.Square || route == Route.Hybrid && !hybridDiagonal;
+    private static readonly Vector2 HybridInitialSize = new(5f, 4f);
+    private static readonly Vector2 HybridHandoffSize = new(4f, 3f);
+
+    private bool IsHybridRectangle => route == Route.Hybrid && !hybridDiagonal;
+    private bool IsFreeWalk => route == Route.Square || IsHybridRectangle;
     private float SquareHalf => Mathf.Max(0.5f, squareSize * 0.5f);
-    private float StartingExtent => IsSquare ? SquareHalf : route == Route.Hybrid
-        ? Mathf.Max(0.5f, (SquareHalf - 0.5f) * Mathf.Sqrt(2f)) : Mathf.Max(0.25f, straightLength * 0.5f);
+    private float StartingExtent => route switch
+    {
+        Route.Square => SquareHalf,
+        Route.Hybrid => IsHybridRectangle ? HybridInitialSize.y * 0.5f : HybridHandoffSize.magnitude * 0.5f,
+        _ => Mathf.Max(0.25f, straightLength * 0.5f)
+    };
+
     private float HalfWidth => GetHalfWidth(extent);
-    private float GetHalfWidth(float halfLength) => IsSquare ? halfLength : route == Route.Hybrid
-        ? Mathf.Min(halfLength, Mathf.Max(0.5f, straightWidth * 0.5f)) : Mathf.Max(0.25f, straightWidth * 0.5f);
-    private float MinimumExtent => route == Route.Straight
-        ? Mathf.Clamp(minimumSize * 0.5f, 0.25f, StartingExtent) : 0.5f;
-    private Vector3 AreaCenter => GetAreaCenter(extent);
-    private Vector3 GetAreaCenter(float halfLength) => route == Route.Hybrid && IsSquare
-        ? new Vector3(halfLength - SquareHalf, 0f, SquareHalf - halfLength) : Vector3.zero;
+    private float GetHalfWidth(float halfLength)
+    {
+        if (IsFreeWalk)
+        {
+            float extraWidth = IsHybridRectangle ? (HybridInitialSize.x - HybridInitialSize.y) * 0.5f : 0f;
+            return halfLength + extraWidth;
+        }
+
+        float halfWidth = Mathf.Max(0.25f, straightWidth * 0.5f);
+        return route == Route.Hybrid ? Mathf.Min(halfLength, Mathf.Max(0.5f, halfWidth)) : halfWidth;
+    }
+
+    private float MinimumExtent => route switch
+    {
+        Route.Straight => Mathf.Clamp(minimumSize * 0.5f, 0.25f, StartingExtent),
+        Route.Hybrid when IsHybridRectangle => HybridHandoffSize.y * 0.5f,
+        _ => 0.5f
+    };
+
     private Quaternion AreaRotation => route == Route.Hybrid && hybridDiagonal
-        ? Quaternion.Euler(0f, 135f, 0f) : Quaternion.identity;
+        ? Quaternion.LookRotation(new Vector3(HybridHandoffSize.x, 0f, -HybridHandoffSize.y))
+        : Quaternion.identity;
     private float PathExtent => extent - Mathf.Clamp(pathInset, 0f, extent * 0.45f);
     private float Tolerance => Mathf.Clamp(arrivalTolerance, 0.05f, PathExtent * 0.45f);
 
@@ -232,25 +265,27 @@ public sealed class WalkingBoundary : MonoBehaviour
             ResetRoute();
 
         Vector3 headPosition = transform.InverseTransformPoint(headset.position);
-        Vector3 local = ToAreaPosition(headPosition, extent);
+        Vector3 local = ToAreaPosition(headPosition);
+        if (IsHybridRectangle && footsteps != null)
+            AdvanceZigzag(local);
         if (extent != targetExtent)
         {
             if (IsClearOfGrid(local, extent) &&
-                IsClearOfGrid(ToAreaPosition(headPosition, targetExtent), targetExtent))
+                IsClearOfGrid(local, targetExtent))
             {
                 // Both layouts are hidden from this position. Apply the new size before rendering.
                 HideUnused(panels, 0);
                 extent = targetExtent;
                 UpdateLayout();
-                local = ToAreaPosition(headPosition, extent);
             }
         }
-        else if (route == Route.Hybrid && IsSquare && extent <= MinimumExtent)
+        else if (IsHybridRectangle && extent <= MinimumExtent &&
+                 (footsteps == null || zigzagSegment == ZigzagSegmentCount))
         {
             SetHybridDiagonal(true);
-            local = ToAreaPosition(headPosition, extent);
+            local = ToAreaPosition(headPosition);
         }
-        else if (IsSquare)
+        else if (IsFreeWalk)
         {
             if (NearestEdgeDistance(local, extent) <= RevealThreshold(extent))
                 QueueShrink();
@@ -263,8 +298,8 @@ public sealed class WalkingBoundary : MonoBehaviour
         UpdateVisibility(local);
     }
 
-    private Vector3 ToAreaPosition(Vector3 position, float halfLength) =>
-        Quaternion.Inverse(AreaRotation) * (position - GetAreaCenter(halfLength));
+    private Vector3 ToAreaPosition(Vector3 position) =>
+        Quaternion.Inverse(AreaRotation) * position;
 
     private float NearestEdgeDistance(Vector3 position, float halfLength) =>
         Mathf.Min(GetHalfWidth(halfLength) - Mathf.Abs(position.x), halfLength - Mathf.Abs(position.z));
@@ -273,7 +308,8 @@ public sealed class WalkingBoundary : MonoBehaviour
         Mathf.Min(revealDistance, 0.85f * Mathf.Min(GetHalfWidth(halfLength), halfLength));
 
     private bool IsClearOfGrid(Vector3 position, float halfLength) =>
-        NearestEdgeDistance(position, halfLength) > RevealThreshold(halfLength) + 0.02f;
+        NearestEdgeDistance(position, halfLength) > RevealThreshold(halfLength) + 0.02f &&
+        (!showCeilingGrid || CurrentCeilingHeight - position.y > ceilingRevealDistance + 0.02f);
 
     private void UpdateVisibility(Vector3 position)
     {
@@ -286,12 +322,34 @@ public sealed class WalkingBoundary : MonoBehaviour
         int visible = -1;
         if (nearest <= threshold)
             visible = nearest == left ? 0 : nearest == right ? 1 : nearest == near ? 2 : 3;
+        float ceilingDistance = CurrentCeilingHeight - position.y;
+        if (showCeilingGrid && ceilingDistance <= ceilingRevealDistance &&
+            (visible < 0 || ceilingDistance < nearest))
+            visible = CeilingPanelIndex;
+
         for (int i = 0; i < panels.Count; i++)
         {
             if (panels[i].gameObject.activeSelf != (i == visible))
                 panels[i].gameObject.SetActive(i == visible);
         }
-        SetOutsideView(solidColorOutside && nearest < 0f);
+        SetOutsideView(solidColorOutside && (nearest < 0f || showCeilingGrid && ceilingDistance < 0f));
+    }
+
+    internal void SetModelCeilingScale(float scale, float localFloorHeight = 0f)
+    {
+        if (modelCeilingScale == scale && modelFloorHeight == localFloorHeight)
+            return;
+
+        modelCeilingScale = scale;
+        modelFloorHeight = localFloorHeight;
+        if (!isActiveAndEnabled || panels.Count <= CeilingPanelIndex || headset == null)
+            return;
+
+        Transform ceiling = panels[CeilingPanelIndex];
+        Vector3 position = ceiling.localPosition;
+        position.y = CurrentCeilingHeight;
+        ceiling.localPosition = position;
+        UpdateVisibility(ToAreaPosition(transform.InverseTransformPoint(headset.position)));
     }
 
     private void SetOutsideView(bool outside)
@@ -345,17 +403,22 @@ public sealed class WalkingBoundary : MonoBehaviour
 
     private void UpdateLayout()
     {
-        guideRoot.SetLocalPositionAndRotation(AreaCenter, AreaRotation);
-        gridRoot.SetLocalPositionAndRotation(AreaCenter, AreaRotation);
-        int stepCount = Layout(extent, HalfWidth, IsSquare, direction, PlaceStep, PlacePanel);
+        guideRoot.SetLocalPositionAndRotation(Vector3.zero, AreaRotation);
+        gridRoot.SetLocalPositionAndRotation(Vector3.zero, AreaRotation);
+        int stepCount = Layout(extent, HalfWidth, direction, PlaceStep, PlacePanel);
         HideUnused(steps, footsteps != null ? stepCount : 0);
+        PlacePanel(CeilingPanelIndex, new Vector3(-HalfWidth, CurrentCeilingHeight, -extent),
+            new Vector3(HalfWidth, CurrentCeilingHeight, -extent));
+        Transform ceiling = panels[CeilingPanelIndex];
+        ceiling.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        ceiling.localScale = new Vector3(2f * HalfWidth / panelSize.x, 2f * extent / panelSize.y, 1f);
     }
 
-    private int Layout(float length, float width, bool square, int heading,
-        Action<int, Vector3, float> placeStep, Action<int, Vector3, Vector3> placePanel)
+    private int Layout(float length, float width, int heading,
+        Action<int, Vector3, float> placeStep, Action<int, Vector3, Vector3> placePanel, bool preview = false)
     {
-        int stepCount = 0;
-        if (!square)
+        int stepCount = IsHybridRectangle ? LayoutZigzag(length, width, placeStep, preview) : 0;
+        if (!IsFreeWalk)
         {
             float path = length - Mathf.Clamp(pathInset, 0f, length * 0.45f);
             stepCount = Mathf.Clamp(Mathf.RoundToInt(2f * path / Mathf.Max(0.2f, footstepSpacing)) + 1, 2, 256);
@@ -430,9 +493,8 @@ public sealed class WalkingBoundary : MonoBehaviour
         Mesh grid = WalkingGridPreview.FindPanel(gridModel);
         Matrix4x4 oldMatrix = Gizmos.matrix;
         Color oldColor = Gizmos.color;
-        float previewWidth = IsSquare ? StartingExtent : route == Route.Hybrid
-            ? Mathf.Min(StartingExtent, Mathf.Max(0.5f, straightWidth * 0.5f)) : HalfWidth;
-        Layout(StartingExtent, previewWidth, IsSquare, 1,
+        float previewWidth = GetHalfWidth(StartingExtent);
+        Layout(StartingExtent, previewWidth, 1,
             (_, position, yaw) =>
             {
                 if (stepMeshes == null)
@@ -459,7 +521,14 @@ public sealed class WalkingBoundary : MonoBehaviour
                 Matrix4x4 panel = world * Matrix4x4.TRS((start + end) * 0.5f,
                     Quaternion.LookRotation(Vector3.Cross(Vector3.up, edge)), Vector3.one);
                 WalkingGridPreview.DrawPanel(grid, panel, edge.magnitude, gridHeight, new Color(0.2f, 0.8f, 1f, 0.55f));
-            });
+            }, preview: true);
+        if (showCeilingGrid && grid != null)
+        {
+            Matrix4x4 ceiling = world * Matrix4x4.TRS(new Vector3(0f, ceilingHeight, -StartingExtent),
+                Quaternion.Euler(90f, 0f, 0f), Vector3.one);
+            WalkingGridPreview.DrawPanel(grid, ceiling, 2f * previewWidth, 2f * StartingExtent,
+                new Color(0.2f, 0.8f, 1f, 0.55f));
+        }
         Gizmos.matrix = oldMatrix;
         Gizmos.color = oldColor;
     }
@@ -468,8 +537,83 @@ public sealed class WalkingBoundary : MonoBehaviour
     // Ground dimensions are in boundary-local X and Z, before applying the area's rotation.
     public Vector2 AuthoredAreaSize => route == Route.Straight
         ? new Vector2(Mathf.Max(0.5f, straightWidth), Mathf.Max(0.5f, straightLength))
-        : Vector2.one * (2f * SquareHalf);
+        : route == Route.Hybrid ? HybridInitialSize : Vector2.one * (2f * SquareHalf);
 
     public (Vector3 center, Quaternion rotation, Vector2 size) CurrentArea =>
-        (AreaCenter, AreaRotation, new Vector2(2f * HalfWidth, 2f * extent));
+        (Vector3.zero, AreaRotation, new Vector2(2f * HalfWidth, 2f * extent));
+
+    private const int ZigzagSegmentCount = 6;
+    private int zigzagSegment;
+
+    private Vector3 ZigzagPoint(int point, float halfLength, float halfWidth)
+    {
+        float xLimit = halfWidth - Mathf.Clamp(pathInset, 0f, halfWidth * 0.45f);
+        float zLimit = halfLength - Mathf.Clamp(pathInset, 0f, halfLength * 0.45f);
+        float x = Mathf.Lerp(-xLimit, xLimit, (float)point / ZigzagSegmentCount);
+        float z = point == 0 ? 0f : point % 2 == 1 ? zLimit : -zLimit;
+        return new Vector3(x, 0f, z);
+    }
+
+    private void AdvanceZigzag(Vector3 position)
+    {
+        if (zigzagSegment == ZigzagSegmentCount)
+            return;
+
+        Vector3 end = ZigzagPoint(zigzagSegment + 1, extent, HalfWidth);
+        float side = Mathf.Sign(end.z);
+        float distanceToSide = extent - side * position.z;
+        if (distanceToSide < 0f || distanceToSide > RevealThreshold(extent) ||
+            Mathf.Abs(position.x - end.x) > arrivalTolerance)
+            return;
+
+        zigzagSegment++;
+        UpdateLayout();
+    }
+
+    private int LayoutZigzag(float halfLength, float halfWidth, Action<int, Vector3, float> placeStep, bool preview)
+    {
+        float spacing = Mathf.Max(0.2f, footstepSpacing);
+        int current = Mathf.Min(zigzagSegment, ZigzagSegmentCount - 1);
+        int first = preview ? 0 : current;
+        int last = preview ? ZigzagSegmentCount - 1 : current;
+        int index = 0;
+
+        for (int segment = first; segment <= last; segment++)
+        {
+            Vector3 start = ZigzagPoint(segment, halfLength, halfWidth);
+            Vector3 end = ZigzagPoint(segment + 1, halfLength, halfWidth);
+            Vector3 movement = end - start;
+            float yaw = Mathf.Atan2(movement.x, movement.z) * Mathf.Rad2Deg;
+            int intervals = Mathf.Max(1, Mathf.RoundToInt(movement.magnitude / spacing));
+            for (int i = 0; i < intervals; i++)
+                placeStep(index++, Vector3.Lerp(start, end, (float)i / intervals), yaw);
+
+            if (segment == last)
+                placeStep(index++, end, yaw);
+        }
+
+        return index;
+    }
+    public Quaternion ModelRotation => route == Route.Hybrid ? Quaternion.identity : AreaRotation;
+    public Vector2 CurrentModelScale => GetModelScale(extent);
+    public Vector2 TargetModelScale => GetModelScale(targetExtent);
+
+    private Vector2 GetModelScale(float halfLength)
+    {
+        Vector2 roomSize = new(2f * GetHalfWidth(halfLength), 2f * halfLength);
+        if (route != Route.Hybrid)
+        {
+            Vector2 ratio = roomSize / AuthoredAreaSize;
+            return Vector2.one * Mathf.Min(ratio.x, ratio.y);
+        }
+
+        // Keep the 4 x 3 model footprint at the diagonal handoff.
+        if (hybridDiagonal)
+        {
+            float progress = Mathf.InverseLerp(StartingExtent, MinimumExtent, halfLength);
+            roomSize = Vector2.Lerp(HybridHandoffSize, Vector2.one, progress);
+        }
+
+        return roomSize / AuthoredAreaSize;
+    }
 }
