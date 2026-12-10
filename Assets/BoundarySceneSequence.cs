@@ -28,6 +28,13 @@ public sealed class BoundarySceneSequence : MonoBehaviour
         if (index < 0 || index >= models.Length || models[index] == null) return;
         autoSwitchWithShrink = false; currentModel = index; Apply();
     }
+    // Edit-time preview preserves the automatic sequence used when Play starts.
+    public void PreviewModel(int index)
+    {
+        if (index < 0 || index >= models.Length || models[index] == null) return;
+        currentModel = index;
+        Apply();
+    }
     public void ResumeAutomatic() { autoSwitchWithShrink = true; if (Application.isPlaying) Update(); }
     private void Apply()
     {

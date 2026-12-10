@@ -18,7 +18,7 @@ GitHub 分支：backup/before-butterfly-exploration-2026-12-08。
 | 元件 | 操作 |
 | --- | --- |
 | Walking Boundary | 手動切換至對角斜直線、重設為自由探索。Play 時顯示左／右／下／上四面是否觸發，並提供回出生點按鈕。 |
-| Boundary Scene Sequence | 逐一點選草地、長廊、U 字長廊、粉色房間、美援大樓。手動切換會暫停自動切換；按「恢復依限縮進度自動切換」可恢復。 |
+| Boundary Scene Sequence | 逐一點選草地、長廊、U 字長廊、粉色房間、美援大樓。編輯模式可預覽且保留自動切換；Play 中手動切換會暫停自動切換，可按「恢復依限縮進度自動切換」恢復。 |
 | Butterfly Guide | 分別編輯 Exploration Path 和 Diagonal Path，設定速度、等待觀眾距離、飛行高度與上下浮動。 |
 
 ## 自由探索與限縮
@@ -64,3 +64,8 @@ Unity 6000.3.15f1 桌面 Play Mode 已通過：出生、5 × 6 尺寸、0.3m 顯
 已退出測試 Play Mode 並還原背景執行設定。Pipeline 1.0.1 保留於專案供編輯器連線使用。
 
 AgentScripts/ConfigureButterflyExperience.cs 是一次性的場景建置來源；已設定好的場景請直接使用 Inspector 編輯，不需要再執行建置器。
+
+
+## 2026-12-10：模型預覽與長廊初始寬度
+
+直接選模型根物件，在 Boundary Model Scaler 上方按「預覽此模型並聚焦行走範圍」。可另按「選取模型內容，檢查初始縮放與本地 XYZ」。編輯模式預覽不會關閉自動切換。長廊改以地板寬度配合 1.4m 行走寬度，修正原先只剩約 0.576m 的初始地板。詳見 [ModelPreview.md](ModelPreview.md)。

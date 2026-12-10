@@ -166,7 +166,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &26124010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3912,7 +3912,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &637164239
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10120,7 +10120,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.6299094
+      value: 1.5316576
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalScale.y
@@ -10132,7 +10132,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.5464811
+      value: 9.182652
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -10140,7 +10140,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.3700404
+      value: -11.900185
       objectReference: {fileID: 0}
     - target: {fileID: -3910990755373119420, guid: f0a9123b6f66f7d46bd6f17d43f1a87c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -11122,7 +11122,7 @@ MonoBehaviour:
   uCorridorAt: 0.33
   pinkRoomAt: 0.66
   buildingAt: 1
-  currentModel: 0
+  currentModel: 1
 --- !u!1 &1850210901 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -4320558180572046448, guid: fec19312014be744faee7e30e70729c7, type: 3}

@@ -45,11 +45,19 @@ public static class ConfigureButterflyExperience
         if (stage == 1)
         {
             rotation = boundary.DiagonalRotation;
-            Vector3 forward = rotation * Vector3.forward, right = rotation * Vector3.right;
-            dimensions.x = 1.4f;
-            dimensions.z = 2f * Mathf.Min((area.x * 0.5f - 0.7f * Mathf.Abs(right.x)) / Mathf.Abs(forward.x), (area.y * 0.5f - 0.7f * Mathf.Abs(right.z)) / Mathf.Abs(forward.z));
+            dimensions.x = boundary.DiagonalInitialSize.x;
+            dimensions.z = boundary.DiagonalInitialSize.y;
         }
         Vector3 scale = new(dimensions.x / Mathf.Max(0.01f, bounds.size.x), dimensions.y / Mathf.Max(0.01f, bounds.size.y), dimensions.z / Mathf.Max(0.01f, bounds.size.z));
+        if (stage == 1)
+        {
+            // The outer walls/roof are wider than the walkable floor. Fit the floor,
+            // otherwise a nominal 1.4m corridor leaves only about 0.59m to walk in.
+            var floor = content.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Plane");
+            if (floor == null || floor.sharedMesh == null) throw new Exception("Corridor floor mesh not found.");
+            float floorWidth = floor.transform.TransformVector(Vector3.right * floor.sharedMesh.bounds.size.x).magnitude;
+            scale.x = dimensions.x / Mathf.Max(0.01f, floorWidth);
+        }
         var root = Root(name, boundary.transform);
         content.transform.SetParent(root.transform, false);
         content.transform.localScale = scale;
