@@ -1,67 +1,44 @@
 using UnityEngine;
 
-[DisallowMultipleComponent]
-[DefaultExecutionOrder(100)]
+[DisallowMultipleComponent, DefaultExecutionOrder(100)]
 public sealed class BoundaryModelScaler : MonoBehaviour
 {
     [SerializeField] private WalkingBoundary boundary;
-    [Tooltip("關閉時保留房間高度，只讓地面範圍跟著網格限縮。")]
-    [SerializeField] private bool scaleHeight;
-
-    private Transform scaleFrame;
-    private Transform originalParent;
-    private Vector3 originalPosition;
-    private Quaternion originalRotation;
-    private Vector3 originalScale;
-    private int originalSiblingIndex;
-
+    [Header("跟著邊界限縮的軸")]
+    [SerializeField] private bool scaleX = true;
+    [SerializeField] private bool scaleY = true;
+    [SerializeField] private bool scaleZ = true;
+    [SerializeField] private float floorWorldHeight;
+    [Min(0f), SerializeField] private float shrinkDuration = 5f;
+    private Vector3 originalPosition, originalScale, fromScale, targetScale, currentScale = Vector3.one;
+    private float elapsed;
+    private bool captured;
+    private Vector3 SelectAxes(Vector2 value) => new(scaleX ? value.x : 1f, scaleY ? Mathf.Min(value.x, value.y) : 1f, scaleZ ? value.y : 1f);
+    private void OnEnable()
+    {
+        if (!captured) { originalPosition = transform.localPosition; originalScale = transform.localScale; captured = true; }
+        currentScale = fromScale = targetScale = boundary != null && Application.isPlaying ? SelectAxes(boundary.CurrentModelScale) : Vector3.one;
+        elapsed = shrinkDuration;
+    }
     private void LateUpdate()
     {
-        if (boundary == null || !boundary.isActiveAndEnabled)
-        {
-            RestoreModel();
-            return;
-        }
-
-        var area = boundary.CurrentArea;
-        if (scaleFrame == null)
-            AttachModel();
-
-        Vector2 ratio = area.size / boundary.AuthoredAreaSize;
-        scaleFrame.SetLocalPositionAndRotation(area.center, area.rotation);
-        scaleFrame.localScale = new Vector3(ratio.x,
-            scaleHeight ? Mathf.Min(ratio.x, ratio.y) : 1f, ratio.y);
+        if (boundary == null || !boundary.isActiveAndEnabled) { Restore(); return; }
+        Vector3 target = SelectAxes(boundary.TargetModelScale);
+        if (target != targetScale) { fromScale = currentScale; targetScale = target; elapsed = 0f; }
+        elapsed += Time.deltaTime;
+        float fraction = shrinkDuration > 0f ? Mathf.Clamp01(elapsed / shrinkDuration) : 1f;
+        currentScale = Vector3.Lerp(fromScale, targetScale, Mathf.SmoothStep(0f, 1f, fraction));
+        // The model's parent is a boundary-aligned scene root; no temporary reparenting.
+        Vector3 floor = boundary.transform.position; floor.y = floorWorldHeight;
+        Vector3 pivot = transform.parent != null ? transform.parent.InverseTransformPoint(floor) : floor;
+        transform.localPosition = pivot + Vector3.Scale(originalPosition - pivot, currentScale);
+        transform.localScale = Vector3.Scale(originalScale, currentScale);
+        boundary.SetModelCeilingScale(currentScale.y, boundary.transform.InverseTransformPoint(floor).y);
     }
-
-    private void AttachModel()
+    private void Restore()
     {
-        originalParent = transform.parent;
-        originalPosition = transform.localPosition;
-        originalRotation = transform.localRotation;
-        originalScale = transform.localScale;
-        originalSiblingIndex = transform.GetSiblingIndex();
-
-        scaleFrame = new GameObject("Boundary Model Scale").transform;
-        scaleFrame.SetParent(boundary.transform, false);
-        transform.SetParent(scaleFrame, true);
+        if (!captured) return;
+        transform.localPosition = originalPosition; transform.localScale = originalScale;
     }
-
-    private void OnDisable()
-    {
-        RestoreModel();
-    }
-
-    private void RestoreModel()
-    {
-        if (scaleFrame == null)
-            return;
-
-        Transform previousFrame = scaleFrame;
-        scaleFrame = null;
-        transform.SetParent(originalParent, false);
-        transform.SetLocalPositionAndRotation(originalPosition, originalRotation);
-        transform.localScale = originalScale;
-        transform.SetSiblingIndex(originalSiblingIndex);
-        Destroy(previousFrame.gameObject);
-    }
+    private void OnDisable() { Restore(); if (boundary != null) boundary.SetModelCeilingScale(1f); }
 }
