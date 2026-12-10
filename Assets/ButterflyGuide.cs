@@ -5,7 +5,7 @@ public sealed class ButterflyGuide : MonoBehaviour
 {
     [SerializeField] private WalkingBoundary boundary;
     [SerializeField] private Transform butterfly;
-    [Header("Scene 視窗可拖曳兩套路線；X、Z 是邊界半寬/半長的比例，Y 是公尺")]
+    [Header("Scene 視窗可拖曳兩套路線；X、Z 是邊界半寬/半長的比例，可超出 ±1；Y 是公尺")]
     [SerializeField] private Vector3[] explorationPath = {
         new(-0.86f, 1.2f, -0.86f), new(-0.92f, 1.25f, 0f),
         new(-0.4f, 1.3f, 0.93f), new(0.92f, 1.2f, 0.3f),
@@ -45,12 +45,12 @@ public sealed class ButterflyGuide : MonoBehaviour
     public Vector3 NormalizePreviewPoint(Vector3 world, bool diagonal)
     {
         Vector3 point = boundary.transform.InverseTransformPoint(world);
-        if (!diagonal) return new(Mathf.Clamp(point.x / (boundary.ExplorationSize.x * 0.5f), -0.98f, 0.98f), Mathf.Max(0.2f, point.y), Mathf.Clamp(point.z / (boundary.ExplorationSize.y * 0.5f), -0.98f, 0.98f));
+        if (!diagonal) return new(point.x / (boundary.ExplorationSize.x * 0.5f), Mathf.Max(0.2f, point.y), point.z / (boundary.ExplorationSize.y * 0.5f));
         Vector3 origin = PreviewPoint(Vector3.zero, true);
         float width = Vector3.Distance(origin, PreviewPoint(Vector3.right, true));
         float length = Vector3.Distance(origin, PreviewPoint(Vector3.forward, true));
         point = Quaternion.Inverse(boundary.DiagonalRotation) * point;
-        return new(Mathf.Clamp(point.x / width, -0.8f, 0.8f), Mathf.Max(0.2f, point.y), Mathf.Clamp(point.z / length, -0.98f, 0.98f));
+        return new(point.x / width, Mathf.Max(0.2f, point.y), point.z / length);
     }
     private void OnEnable() { initialized = false; }
     private static float GroundDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }

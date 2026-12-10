@@ -280,7 +280,8 @@ public sealed class WalkingBoundary : MonoBehaviour
     public Vector3 GetGuidePoint(Vector3 normalizedPoint)
     {
         float length = Application.isPlaying ? extent : StartingExtent;
-        return AreaRotation * new Vector3(Mathf.Clamp(normalizedPoint.x, -1f, 1f) * GetHalfWidth(length), normalizedPoint.y, Mathf.Clamp(normalizedPoint.z, -1f, 1f) * length);
+        // Guide waypoints may extend beyond the walking area; participant boundaries stay unchanged.
+        return AreaRotation * new Vector3(normalizedPoint.x * GetHalfWidth(length), normalizedPoint.y, normalizedPoint.z * length);
     }
 
     private bool IsHybridRectangle => route == Route.Hybrid && !hybridDiagonal;

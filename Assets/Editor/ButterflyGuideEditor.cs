@@ -8,7 +8,7 @@ public sealed class ButterflyGuideEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        EditorGUILayout.HelpBox("勾選 Gizmos，使用 Edit Diagonal Path 選擇編輯哪條路線，在 Scene 拖曳編號節點。X/Z 隨範圍等比例限縮，Y 保持飛行高度。可在陣列中新增或刪除節點。", MessageType.Info);
+        EditorGUILayout.HelpBox("勾選 Gizmos，使用 Edit Diagonal Path 選擇編輯哪條路線，在 Scene 拖曳編號節點。X/Z 可拖出行走邊界，數值超過 ±1 表示位於邊界外；播放時也保留此位置。X/Z 隨範圍等比例限縮，Y 保持飛行高度。可在陣列中新增或刪除節點。", MessageType.Info);
         if (((ButterflyGuide)target).Boundary != null && GUILayout.Button("聚焦蝴蝶路線")) { SceneView.lastActiveSceneView?.Frame(new Bounds(((ButterflyGuide)target).Boundary.transform.position + Vector3.up, new Vector3(7f, 4f, 8f)), false); }
     }
     private void OnSceneGUI()
