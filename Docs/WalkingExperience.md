@@ -69,3 +69,8 @@ AgentScripts/ConfigureButterflyExperience.cs 是一次性的場景建置來源�
 ## 2026-12-10：模型預覽與長廊初始寬度
 
 直接選模型根物件，在 Boundary Model Scaler 上方按「預覽此模型並聚焦行走範圍」。可另按「選取模型內容，檢查初始縮放與本地 XYZ」。編輯模式預覽不會關閉自動切換。長廊改以地板寬度配合 1.4m 行走寬度，修正原先只剩約 0.576m 的初始地板。詳見 [ModelPreview.md](ModelPreview.md)。
+
+
+## 2026-12-10：隨行走旋轉與地板上牆
+
+U 字長廊已加入每米 8.9 度的可調水平旋轉；粉色房間已加入跨過地板邊緣後的逐步 90 度翻轉。三個後段模型都能直接預覽。操作、重設與目前驗證範圍見 [WalkingModelEffects.md](WalkingModelEffects.md)。

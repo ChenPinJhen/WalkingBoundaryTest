@@ -25,6 +25,8 @@ public sealed class ButterflyGuide : MonoBehaviour
     private int waypoint, step = 1;
     private bool initialized, previousDiagonal;
     private float previousDirection;
+    private BoundarySceneSequence sceneSequence;
+    private Quaternion authoredFlightRotation;
     public WalkingBoundary Boundary => boundary;
     public Vector3[] ExplorationPath => explorationPath;
     public Vector3[] DiagonalPath => diagonalPath;
@@ -52,11 +54,19 @@ public sealed class ButterflyGuide : MonoBehaviour
         point = Quaternion.Inverse(boundary.DiagonalRotation) * point;
         return new(point.x / width, Mathf.Max(0.2f, point.y), point.z / length);
     }
-    private void OnEnable() { initialized = false; }
+    private void OnEnable() { initialized = false; sceneSequence = GetComponent<BoundarySceneSequence>(); }
     private static float GroundDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     private void LateUpdate()
     {
         if (boundary == null || butterfly == null || boundary.Headset == null) return;
+        WalkingModelEffect effect = null;
+        if (sceneSequence != null && sceneSequence.CurrentModel >= 0 && sceneSequence.CurrentModel < sceneSequence.Models.Length)
+        {
+            GameObject model = sceneSequence.Models[sceneSequence.CurrentModel];
+            if (model != null) effect = model.GetComponent<WalkingModelEffect>();
+        }
+        if (effect != null && !effect.RotatesGuide) effect = null;
+        Vector3 headWorld = effect != null ? effect.UnmapPoint(boundary.Headset.position) : boundary.Headset.position;
         bool diagonal = boundary.IsDiagonal;
         Vector3[] path = diagonal ? diagonalPath : explorationPath;
         if (path == null || path.Length < 2) return;
@@ -65,8 +75,9 @@ public sealed class ButterflyGuide : MonoBehaviour
             previousDiagonal = diagonal; previousDirection = boundary.GuideDirection;
             step = diagonal && previousDirection < 0f ? -1 : 1;
             waypoint = step > 0 ? 0 : path.Length - 1;
-            flightPosition = diagonal ? boundary.transform.InverseTransformPoint(boundary.Headset.position) : boundary.GetGuidePoint(path[waypoint]);
+            flightPosition = diagonal ? boundary.transform.InverseTransformPoint(headWorld) : boundary.GetGuidePoint(path[waypoint]);
             flightPosition.y = path[waypoint].y;
+            authoredFlightRotation = boundary.transform.rotation;
             initialized = true;
         }
         if (diagonal && previousDirection != boundary.GuideDirection)
@@ -76,7 +87,7 @@ public sealed class ButterflyGuide : MonoBehaviour
             waypoint = step > 0 ? 0 : path.Length - 1;
         }
         Vector3 target = boundary.DiagonalPending ? boundary.GetDiagonalEntryLocal() + Vector3.up * path[waypoint].y : boundary.GetGuidePoint(path[waypoint]);
-        Vector3 head = boundary.transform.InverseTransformPoint(boundary.Headset.position);
+        Vector3 head = boundary.transform.InverseTransformPoint(headWorld);
         if (GroundDistance(flightPosition, head) < maximumLead || GroundDistance(target, head) < GroundDistance(flightPosition, head))
             flightPosition = Vector3.MoveTowards(flightPosition, target, flightSpeed * Time.deltaTime);
         if (!boundary.DiagonalPending && GroundDistance(flightPosition, target) < 0.03f && GroundDistance(head, target) <= participantArrivalRadius && boundary.HasVisitedEdgesAt(target))
@@ -85,7 +96,13 @@ public sealed class ButterflyGuide : MonoBehaviour
             else waypoint = (waypoint + 1) % path.Length;
         }
         Vector3 movement = target - flightPosition; movement.y = 0f;
-        if (movement.sqrMagnitude > 0.001f) butterfly.rotation = boundary.transform.rotation * Quaternion.LookRotation(movement) * Quaternion.Euler(0f, modelYaw, 0f);
+        if (movement.sqrMagnitude > 0.001f) authoredFlightRotation = boundary.transform.rotation * Quaternion.LookRotation(movement) * Quaternion.Euler(0f, modelYaw, 0f);
+        butterfly.rotation = authoredFlightRotation;
         butterfly.position = boundary.transform.TransformPoint(flightPosition + Vector3.up * (Mathf.Sin(Time.time * hoverFrequency * Mathf.PI * 2f) * hoverAmplitude));
+        if (effect != null)
+        {
+            butterfly.position = effect.MapPoint(butterfly.position);
+            butterfly.rotation = effect.VisualRotation * butterfly.rotation;
+        }
     }
 }

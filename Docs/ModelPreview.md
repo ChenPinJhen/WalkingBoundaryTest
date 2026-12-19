@@ -33,3 +33,8 @@
 
 本次修改前備份：60a2624354f2d490865b933285baa8240955576a。
 GitHub 分支：backup/before-corridor-scale-preview-2026-12-10。
+
+
+## U 字長廊、粉色房間、美援大樓
+
+三者都共用上述模型預覽 Inspector，直接選各自的根物件即可操作。U 字與粉色房間另有 Walking Model Effect；完整設定見 [WalkingModelEffects.md](WalkingModelEffects.md)。
