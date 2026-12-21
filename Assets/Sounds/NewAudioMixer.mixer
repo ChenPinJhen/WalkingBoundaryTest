@@ -1,5 +1,19 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-7241185409566761143
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 03bc3556e0c6f9740bd3f31f0ff0e8f9
+  m_EffectName: Receive
+  m_MixLevel: 89bfb4a63825be34faaf69a82b20efc7
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!244 &-5411193474910236513
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -113,8 +127,11 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 2c52045cc44df734394ae78e184abfb0
   m_FloatValues:
-    5a5e684888869b24e9ec25960d2eeaeb: -0.05730971
-    c2fd816b9653d124eb352304cfcc3f6b: -0.05731017
+    4ffd8db164db83443819294134cfa396: 5.894697
+    26b62e6287594354487328d0c09bd653: -0.017638989
+    a9d2cb06f1e3f3d469b7d15e5da25543: 3248
+    5a5e684888869b24e9ec25960d2eeaeb: 0.09274156
+    c2fd816b9653d124eb352304cfcc3f6b: -15.543456
   m_TransitionOverrides: {}
 --- !u!243 &362569641934593370
 AudioMixerGroupController:
@@ -131,10 +148,29 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: -5158654403512623513}
+  - {fileID: 2841215821513967028}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
+--- !u!244 &2841215821513967028
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 27e40bddd0fccbb4490472782d73eeec
+  m_EffectName: Lowpass
+  m_MixLevel: e95e619842ffc3e4e8aefbcf39b61114
+  m_Parameters:
+  - m_ParameterName: Cutoff freq
+    m_GUID: a9d2cb06f1e3f3d469b7d15e5da25543
+  - m_ParameterName: Resonance
+    m_GUID: 7a8a12dbcc24a3741addd0719db6e4ab
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!243 &5392374466561043124
 AudioMixerGroupController:
   m_ObjectHideFlags: 0

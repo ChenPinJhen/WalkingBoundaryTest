@@ -15,6 +15,7 @@ namespace WalkingExperience.Production
         public string[] corridorWallIds = Array.Empty<string>();
         public string d4OpeningId, tvWallId;
         public Stop[] flightStops = Array.Empty<Stop>();
+        public ButterflyDoorGate[] doors = Array.Empty<ButterflyDoorGate>();
         [Min(0.05f)] public float speed = 0.65f;
         [Min(0.3f)] public float maximumLead = 1.5f;
         public float hoverAmplitude = 0.045f, hoverFrequency = 1.1f;
@@ -70,6 +71,8 @@ namespace WalkingExperience.Production
             }
             if (!butterfly || flightStops.Length == 0) return;
             Vector3 target = flightStops[Mathf.Clamp(GuideIndex,0,flightStops.Length-1)].position;
+            if (GuideIndex >= 0 && GuideIndex < doors.Length && doors[GuideIndex] && !doors[GuideIndex].IsOpen && doors[GuideIndex].approachPoint)
+                target = transform.InverseTransformPoint(doors[GuideIndex].approachPoint.position);
             if (!initialized) { flight = transform.InverseTransformPoint(boundary.headset.position); flight.y = target.y; initialized = true; }
             Vector3 participant = transform.InverseTransformPoint(boundary.headset.position);
             float Distance(Vector3 a, Vector3 b) { a.y=b.y=0f; return Vector3.Distance(a,b); }
