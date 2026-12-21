@@ -1,0 +1,155 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using System.Collections.Generic;
+
+namespace WalkingExperience.Production
+{
+    [ExecuteAlways, DefaultExecutionOrder(400)]
+    [AddComponentMenu("Walking Experience/S1S2 Atmosphere")]
+    public sealed class S1S2Atmosphere : MonoBehaviour
+    {
+        [Header("世界亮度")]
+        [Range(0f, 1f), Tooltip("地板與牆壁保留的底光；越小越暗。")]
+        public float worldBrightness = 0.3f;
+        public Color ambientTint = new(0.7f, 0.78f, 0.9f);
+        [Range(0f, 1f)] public float backgroundBrightness = 0.10f;
+        [Range(0f, 1f)] public float modelGridBrightness = 0.4f;
+        [Range(0f, 1f)] public float mainLightIntensity = 0.08f;
+        [Header("薄霧（公尺，距離越遠越濃）")]
+        public bool fogEnabled = true;
+        public Color fogColor = new(0.07f, 0.105f, 0.17f);
+        [Min(0f)] public float fogStart = 2f;
+        [Min(0.1f)] public float fogEnd = 10f;
+        [Header("蝴蝶照明")]
+        [Range(0f, 2f)] public float emissionMultiplier = 0.3f;
+        public Color emissionTint = new(0.5f, 0.85f, 1f);
+        public Color butterflyLightColor = new(0.45f, 0.85f, 1f);
+        [Range(0f, 8f)] public float butterflyLightIntensity = 1.3f;
+        [Range(0.1f, 5f)] public float butterflyLightRange = 1.8f;
+        [Range(0f, 8f), Tooltip("蝴蝶對門洞材質的照明倍率；不影響門洞遮罩。")]
+        public float portalLightStrength = 2.5f;
+        [Header("蝴蝶光暈 Bloom")]
+        public bool bloomEnabled = true;
+        [Range(0f, 2f)] public float bloomIntensity = 0.35f;
+        [Min(0f), Tooltip("低於 1 可讓未開 HDR 的 Mobile 渲染設定也產生光暈。")]
+        public float bloomThreshold = 0.8f;
+        [Range(0f, 1f)] public float bloomScatter = 0.6f;
+        [Header("場景參照（通常不用改）")]
+        public Light butterflyLight;
+        public Light mainLight;
+        public Volume glowVolume;
+        public Renderer[] butterflyRenderers;
+        VolumeProfile transientProfile;
+        Bloom bloom;
+        sealed class EmissionSlot
+        {
+            public Renderer renderer;
+            public int index;
+            public Color originalColor;
+            public MaterialPropertyBlock original, working;
+        }
+        readonly List<EmissionSlot> emissionSlots = new();
+        Color appliedEmission = new(-1f, -1f, -1f, -1f);
+
+        void OnEnable() { Apply(); }
+        void LateUpdate() { Apply(); }
+        void OnValidate() { fogEnd = Mathf.Max(fogStart + 0.1f, fogEnd); }
+
+        public void Apply()
+        {
+            if (!isActiveAndEnabled) return;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = ambientTint * worldBrightness;
+            RenderSettings.fog = fogEnabled;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = fogColor;
+            RenderSettings.fogStartDistance = fogStart;
+            RenderSettings.fogEndDistance = Mathf.Max(fogStart + 0.1f, fogEnd);
+            if (mainLight) mainLight.intensity = mainLightIntensity;
+            if (butterflyLight)
+            {
+                butterflyLight.color = butterflyLightColor;
+                butterflyLight.intensity = butterflyLightIntensity;
+                butterflyLight.range = butterflyLightRange;
+                butterflyLight.shadows = LightShadows.None;
+            }
+            ApplyEmission();
+            Shader.SetGlobalFloat("_S1AtmosphereActive", 1f);
+            Shader.SetGlobalColor("_S1Ambient", ambientTint.linear * worldBrightness);
+            Shader.SetGlobalFloat("_S1Background", backgroundBrightness);
+            Shader.SetGlobalFloat("_S1GridBrightness", modelGridBrightness);
+            Shader.SetGlobalColor("_S1FogColor", fogColor.linear);
+            Shader.SetGlobalVector("_S1Fog", new Vector4(fogStart, Mathf.Max(0.1f, fogEnd - fogStart), fogEnabled ? 1f : 0f, 0f));
+            var p = butterflyLight ? butterflyLight.transform.position : Vector3.zero;
+            bool lit = butterflyLight && butterflyLight.isActiveAndEnabled;
+            Shader.SetGlobalVector("_S1Butterfly", new Vector4(p.x, p.y, p.z, Mathf.Max(0.1f, butterflyLightRange)));
+            Shader.SetGlobalColor("_S1ButterflyColor", butterflyLightColor.linear * (lit ? butterflyLightIntensity * portalLightStrength : 0f));
+            if (glowVolume)
+            {
+                // A private transient profile keeps Inspector changes live without modifying
+                // shared assets used by TestData or another chapter.
+                if (!transientProfile)
+                {
+                    transientProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                    transientProfile.name = "S1S2 Atmosphere (instance)";
+                    transientProfile.hideFlags = HideFlags.HideAndDontSave;
+                    bloom = transientProfile.Add<Bloom>(true);
+                    glowVolume.profile = transientProfile;
+                }
+                glowVolume.enabled = bloomEnabled;
+                bloom.active = bloomEnabled;
+                bloom.intensity.value = bloomIntensity;
+                bloom.threshold.value = bloomThreshold;
+                bloom.scatter.value = bloomScatter;
+                bloom.highQualityFiltering.value = false;
+                bloom.downscale.value = BloomDownscaleMode.Quarter;
+                bloom.maxIterations.value = 4;
+            }
+        }
+
+        void ApplyEmission()
+        {
+            if (emissionSlots.Count == 0 && butterflyRenderers != null)
+                foreach (var renderer in butterflyRenderers)
+                {
+                    if (!renderer) continue;
+                    var materials = renderer.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var m = materials[i];
+                        if (!m || !m.HasProperty("_EmissionColor")) continue;
+                        var slot = new EmissionSlot { renderer = renderer, index = i,
+                            originalColor = m.GetColor("_EmissionColor"), original = new(), working = new() };
+                        renderer.GetPropertyBlock(slot.original, i);
+                        renderer.GetPropertyBlock(slot.working, i);
+                        emissionSlots.Add(slot);
+                    }
+                }
+            Color multiplier = emissionTint.linear * emissionMultiplier;
+            if (multiplier == appliedEmission) return;
+            foreach (var slot in emissionSlots)
+                if (slot.renderer)
+                {
+                    slot.working.SetColor("_EmissionColor", slot.originalColor * multiplier);
+                    slot.renderer.SetPropertyBlock(slot.working, slot.index);
+                }
+            appliedEmission = multiplier;
+        }
+
+        void OnDisable()
+        {
+            Shader.SetGlobalFloat("_S1AtmosphereActive", 0f);
+            RenderSettings.fog = false;
+            foreach (var slot in emissionSlots) if (slot.renderer) slot.renderer.SetPropertyBlock(slot.original, slot.index);
+            emissionSlots.Clear(); appliedEmission = new Color(-1f, -1f, -1f, -1f);
+            if (glowVolume) { glowVolume.profile = null; glowVolume.enabled = false; }
+            if (transientProfile)
+            {
+                if (Application.isPlaying) Destroy(transientProfile);
+                else DestroyImmediate(transientProfile);
+            }
+            transientProfile = null; bloom = null;
+        }
+    }
+}

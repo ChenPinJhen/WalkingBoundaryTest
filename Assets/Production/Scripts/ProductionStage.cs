@@ -8,6 +8,7 @@ namespace WalkingExperience.Production
         public Transform entry;
         public Material skybox;
         public Color ambient = new(0.5f, 0.5f, 0.5f);
+        public S1S2Atmosphere atmosphere;
         EditableBoundary[] boundaries;
         ProductionSceneFlow flow;
         void Awake() { if (Application.isPlaying) Hide(); }
@@ -36,6 +37,7 @@ namespace WalkingExperience.Production
             RenderSettings.skybox = skybox; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = ambient; RenderSettings.fog = false;
             if (content) content.SetActive(true);
+            if (atmosphere) atmosphere.Apply();
         }
         public void Hide() { if (content) content.SetActive(false); }
     }
