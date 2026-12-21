@@ -202,7 +202,7 @@ AudioSource:
   m_GameObject: {fileID: 352607295}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 5392374466561043124, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7be99904d13ed2f4c9188b884a4d731e, type: 3}
   m_PlayOnAwake: 1
@@ -210,7 +210,7 @@ AudioSource:
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 0
+  Spatialize: 1
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
@@ -397,6 +397,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1515878456284970196, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1556191445}
     - targetCorrespondingSourceObject: {fileID: 611508465622044507, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 352607299}
@@ -490,15 +493,15 @@ AudioSource:
   m_GameObject: {fileID: 534130505}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 362569641934593370, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 645259349deb36d4189081fd78328085, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 0
+  Spatialize: 1
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
@@ -647,15 +650,15 @@ AudioSource:
   m_GameObject: {fileID: 550388068}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 5392374466561043124, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 99e4a3195811d6549a372c19a79cc8df, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 0
+  Spatialize: 1
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
@@ -962,6 +965,38 @@ Transform:
   - {fileID: 252704622}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1556191443 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1515878456284970196, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+  m_PrefabInstance: {fileID: 534130503}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1556191444 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+  m_PrefabInstance: {fileID: 534130503}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1556191443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba3b8d7fb66fac14a834d4f720059634, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Interaction
+--- !u!114 &1556191445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1556191443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b51aa4b1ac6c244ac6c4150f3edca5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Audio
+  interaction: {fileID: 1556191444}
+  butterflySource: {fileID: 534130508}
+  metroSource: {fileID: 550388071}
+  butterflyFadeSeconds: 0.08
 --- !u!1 &2131954831
 GameObject:
   m_ObjectHideFlags: 0
@@ -1003,7 +1038,7 @@ AudioSource:
   m_GameObject: {fileID: 2131954831}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 7394891510956866845, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 6ed9b359e0c8da34a95635c7b729c0f6, type: 3}
   m_PlayOnAwake: 1

@@ -22,6 +22,7 @@ namespace WalkingExperience.Production
         public bool InCorridor { get; private set; }
         public bool TVTriggered { get; private set; }
         public int GuideIndex { get; private set; }
+        public bool IsTravelling { get; private set; }
         Vector3 flight;
         bool initialized;
         void OnEnable()
@@ -30,7 +31,7 @@ namespace WalkingExperience.Production
             if (boundary) { boundary.automaticShrinkOnApproach = false; boundary.ResetSteps(); boundary.DoorCrossed += Crossed; }
             SetPhase(false);
         }
-        void OnDisable() { if (boundary) boundary.DoorCrossed -= Crossed; }
+        void OnDisable() { IsTravelling = false; if (boundary) boundary.DoorCrossed -= Crossed; }
         void SetPhase(bool corridor)
         {
             if (!boundary || !gates) return;
@@ -50,6 +51,7 @@ namespace WalkingExperience.Production
         }
         void Update()
         {
+            IsTravelling = false;
             if (!boundary || !boundary.headset) return;
             Vector3 head = boundary.transform.InverseTransformPoint(boundary.headset.position);
             if (!boundary.HiddenStepPending && boundary.CompletedSteps >= Contacts)
@@ -71,8 +73,10 @@ namespace WalkingExperience.Production
             if (!initialized) { flight = transform.InverseTransformPoint(boundary.headset.position); flight.y = target.y; initialized = true; }
             Vector3 participant = transform.InverseTransformPoint(boundary.headset.position);
             float Distance(Vector3 a, Vector3 b) { a.y=b.y=0f; return Vector3.Distance(a,b); }
+            Vector3 beforeFlight = flight;
             if (Distance(flight,participant) < maximumLead || Distance(target,participant) < Distance(flight,participant))
                 flight = Vector3.MoveTowards(flight,target,speed*Time.deltaTime);
+            IsTravelling = (flight-beforeFlight).sqrMagnitude > 0.00000001f;
             Vector3 move = target-flight; move.y=0;
             if(move.sqrMagnitude>0.0001f) butterfly.rotation=transform.rotation*Quaternion.LookRotation(move);
             butterfly.position=transform.TransformPoint(flight+Vector3.up*(Mathf.Sin(Time.time*hoverFrequency*Mathf.PI*2)*hoverAmplitude));
