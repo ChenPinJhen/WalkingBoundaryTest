@@ -18,7 +18,8 @@ public class S1Gates:MonoBehaviour {
  if(gates==null||gates.Length!=5||targets==null)return;
  if(block==null)block=new MaterialPropertyBlock();
  for(int i=0;i<5;i++){if(!gates[i])return;inv[i]=gates[i].worldToLocalMatrix;}
- block.SetMatrixArray("_Gate",inv);block.SetVectorArray("_Size",aperture);
+ var visibleSizes=(Vector4[])aperture.Clone(); for(int i=0;i<5;i++) if(!gates[i].gameObject.activeInHierarchy) visibleSizes[i]=Vector4.zero;
+ block.SetMatrixArray("_Gate",inv);block.SetVectorArray("_Size",visibleSizes);
  if(wings!=null)foreach(var r in wings)if(r)r.SetPropertyBlock(block);
  foreach(var r in targets)if(r)r.SetPropertyBlock(block);
  }

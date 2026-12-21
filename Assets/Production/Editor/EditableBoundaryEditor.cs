@@ -7,7 +7,7 @@ using WalkingExperience.Production;
 [CustomEditor(typeof(EditableBoundary))]
 public sealed class EditableBoundaryEditor : Editor
 {
-    int selectedWall, selectedDoor, previewStep;
+    int selectedWall, selectedDoor, previewStep, phasePreview;
     float previewProgress;
     bool showGrid = true, showTrigger = true, showTarget = true;
     bool previousToolsHidden;
@@ -29,6 +29,12 @@ public sealed class EditableBoundaryEditor : Editor
         {
             if (GUILayout.Button("聚焦全部網格")) Frame();
             if (GUILayout.Button("回到初始預覽")) { previewStep = 0; previewProgress = 0; SceneView.RepaintAll(); }
+        }
+        var sequence = b.GetComponent<S1S2Interaction>();
+        if (sequence)
+        {
+            int phase = EditorGUILayout.Popup("預覽階段", phasePreview, new[] { "全部", "S1 完整區域", "S2 走廊與小房間" });
+            if (phase != phasePreview) { phasePreview = phase; if (phase > 0) { var ids = phase == 1 ? sequence.explorationWallIds : sequence.corridorWallIds; selectedWall = Mathf.Max(0,b.walls.FindIndex(w=>System.Array.IndexOf(ids,w.id)>=0)); } SceneView.RepaintAll(); }
         }
         showGrid = EditorGUILayout.Toggle("顯示完整網格", showGrid);
         showTrigger = EditorGUILayout.Toggle("顯示顯現範圍", showTrigger);
@@ -117,6 +123,8 @@ public sealed class EditableBoundaryEditor : Editor
         for (int i = 0; i < b.walls.Count; i++)
         {
             var w = b.walls[i];
+            var sequence = b.GetComponent<S1S2Interaction>();
+            if (sequence && phasePreview > 0 && System.Array.IndexOf(phasePreview == 1 ? sequence.explorationWallIds : sequence.corridorWallIds,w.id) < 0) continue;
             bool detail = i == selectedWall;
             Draw(w, current, 0f, detail ? StartColor : new Color(0.35f, 1f, 0.55f, 0.4f), showGrid && detail, detail);
             if (showTarget && current < b.steps.Count && !Mathf.Approximately(b.Offset(w,current),b.Offset(w,current,1f))) Draw(w, current, 1f, TargetColor, false, false);
@@ -171,7 +179,9 @@ public sealed class EditableBoundaryEditor : Editor
         {
             Vector3 moved = b.transform.InverseTransformPoint(Handles.PositionHandle(b.transform.TransformPoint(probe), b.transform.rotation));
             probe = moved;
-            float nearest = b.walls.Count == 0 ? float.PositiveInfinity : b.walls.Min(w => b.PreviewDistance(w,probe,current,previewProgress));
+            var sequence = b.GetComponent<S1S2Interaction>();
+            var candidates = b.walls.Where(w => Application.isPlaying ? w.active : sequence == null || phasePreview == 0 || System.Array.IndexOf(phasePreview == 1 ? sequence.explorationWallIds : sequence.corridorWallIds,w.id) >= 0).ToArray();
+            float nearest = candidates.Length == 0 ? float.PositiveInfinity : candidates.Min(w => b.PreviewDistance(w,probe,current,previewProgress));
             Handles.color = nearest <= b.revealDistance ? Color.green : Color.red;
             Vector3 world = b.transform.TransformPoint(probe);
             Handles.SphereHandleCap(0,world,Quaternion.identity,0.15f,EventType.Repaint);

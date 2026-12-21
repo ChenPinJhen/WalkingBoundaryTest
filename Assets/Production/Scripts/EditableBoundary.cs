@@ -25,6 +25,7 @@ namespace WalkingExperience.Production
             public Vector3 a = new(-1f, 0f, 0f), b = new(1f, 0f, 0f);
             [Min(0.1f)] public float height = 2.5f;
             public bool flipInward;
+            public bool active = true;
             public List<Opening> openings = new();
             public float Length => Vector3.Distance(a, b);
             public Vector3 Along => (b - a).normalized;
@@ -46,6 +47,8 @@ namespace WalkingExperience.Production
         public Transform headset;
         public bool automaticShrinkOnApproach;
         public int CompletedSteps { get; private set; }
+        public bool HiddenStepPending { get; private set; }
+        public bool QueueHiddenStep() { if (HiddenStepPending || CompletedSteps >= steps.Count) return false; HiddenStepPending = true; return true; }
         public event Action<string> DoorCrossed;
         readonly List<GameObject> visuals = new();
         readonly List<Mesh> meshes = new();
@@ -146,19 +149,27 @@ namespace WalkingExperience.Production
         public bool CompleteNextStep()
         {
             if (CompletedSteps >= steps.Count) return false;
-            CompletedSteps++; builtSteps = -1; sampled = false; return true;
+            HiddenStepPending = false; CompletedSteps++; builtSteps = -1; sampled = false; return true;
         }
-        public void ResetSteps() { CompletedSteps = 0; builtSteps = -1; sampled = false; }
+        public void ResetSteps() { HiddenStepPending = false; CompletedSteps = 0; builtSteps = -1; sampled = false; }
+        public void InvalidateGeometry() { builtSteps = -1; }
         public void Warmup() { if (builtSteps != CompletedSteps || visuals.Count != walls.Count) Rebuild(); }
         void OnEnable() { sampled = false; }
         void OnDisable() { sampled = false; }
         void LateUpdate()
         {
             if (!Application.isPlaying) return;
+            if (HiddenStepPending && headset)
+            {
+                var pending = walls.Find(w => w.id == steps[CompletedSteps].wallId);
+                Vector3 point = transform.InverseTransformPoint(headset.position);
+                if (pending != null && DistanceToSolid(pending, point, CompletedSteps) > revealDistance + 0.02f && PreviewDistance(pending, point, CompletedSteps, 1f) > revealDistance + 0.02f)
+                    CompleteNextStep();
+            }
             Warmup();
             if (!headset) { foreach (var v in visuals) v.SetActive(false); return; }
             Vector3 head = transform.InverseTransformPoint(headset.position);
-            for (int i = 0; i < walls.Count; i++) visuals[i].SetActive(DistanceToSolid(walls[i], head, CompletedSteps, solidAreas[i]) <= revealDistance);
+            for (int i = 0; i < walls.Count; i++) visuals[i].SetActive(walls[i].active && DistanceToSolid(walls[i], head, CompletedSteps, solidAreas[i]) <= revealDistance);
             if (automaticShrinkOnApproach && CompletedSteps < steps.Count)
             {
                 int index = walls.FindIndex(w => w.id == steps[CompletedSteps].wallId);
@@ -167,6 +178,7 @@ namespace WalkingExperience.Production
             if (sampled && Vector3.Distance(head, previousHead) <= 0.75f)
                 foreach (var wall in walls)
                 {
+                    if (!wall.active) continue;
                     Vector3 origin = Origin(wall, CompletedSteps);
                     float before = Vector3.Dot(previousHead - origin, wall.Inward), after = Vector3.Dot(head - origin, wall.Inward);
                     if (before <= 0 || after > 0 || Mathf.Abs(before - after) < 0.00001f) continue;
