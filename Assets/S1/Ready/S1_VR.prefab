@@ -5431,6 +5431,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8147653734868892917}
   - component: {fileID: 410530108574719051}
+  - component: {fileID: 6644636696882154557}
   m_Layer: 0
   m_Name: S1_VR
   m_TagString: Untagged
@@ -5541,6 +5542,120 @@ MonoBehaviour:
   - {x: 0.69, y: 2.01, z: 13.55, w: 1.53}
   - {x: 0.454, y: 2.114, z: 3.35, w: 0.88}
   - {x: 0.45, y: 2.1, z: 2.2, w: 1.3}
+--- !u!114 &6644636696882154557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515878456284970196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee7f57b278ef07543bf3922e8335c88a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.EditableBoundary
+  walls:
+  - name: "S1 \u908A\u754C D1"
+    id: 040e978c7b5149aab9c6ce05ebc3f9c4
+    a: {x: -3.0700002, y: 0, z: 2.24}
+    b: {x: -0.63, y: 0, z: 2.24}
+    height: 2.5
+    flipInward: 0
+    openings:
+    - name: "D1 \u9580\u6D1E"
+      id: ebaf775035434b349f57d8eb616edec3
+      enabled: 0
+      center: 1.22
+      width: 0.906
+      bottom: 0
+      height: 2
+      nextScene: 0
+  - name: "S1 \u908A\u754C D2"
+    id: 53cb10bb6690424ead3b7e8e5a2af6e9
+    a: {x: 1.924, y: 0, z: -0.55000013}
+    b: {x: -0.32400006, y: 0, z: -0.5499999}
+    height: 2.5
+    flipInward: 0
+    openings:
+    - name: "D2 \u9580\u6D1E"
+      id: 5d511ff0a80a4b67b87d03c8e568a49b
+      enabled: 0
+      center: 1.1240001
+      width: 1.648
+      bottom: 0
+      height: 2.05
+      nextScene: 0
+  - name: "S1 \u908A\u754C D3"
+    id: 36fc2e53b49b4db68d29fbab8c48e05a
+    a: {x: -2.8549998, y: 0, z: -3.1469998}
+    b: {x: -2.8550003, y: 0, z: -0.08700001}
+    height: 2.5
+    flipInward: 0
+    openings:
+    - name: "D3 \u9580\u6D1E"
+      id: e5601a3871b342ea8e0ec3f314635bb7
+      enabled: 0
+      center: 1.53
+      width: 1.38
+      bottom: 0
+      height: 2.01
+      nextScene: 0
+  - name: "S1 \u908A\u754C D4"
+    id: d46cabb4dd8349899570d6f503919f9d
+    a: {x: -1.5499998, y: 0, z: -0.684}
+    b: {x: -1.5500001, y: 0, z: -2.444}
+    height: 2.5
+    flipInward: 0
+    openings:
+    - name: "D4 \u9580\u6D1E"
+      id: 45cf55a7d4974f3b9cf94cf0967a71c5
+      enabled: 1
+      center: 0.88
+      width: 0.908
+      bottom: 0
+      height: 2.114
+      nextScene: 0
+  - name: "S2 \u51FA\u53E3 D5"
+    id: f377538176624d0b922dea99abbf99cf
+    a: {x: 1.800001, y: 0, z: -0.22100008}
+    b: {x: 1.8000008, y: 0, z: -2.821}
+    height: 2.5
+    flipInward: 0
+    openings:
+    - name: "D5 \u9580\u6D1E"
+      id: fc033248e93f43448e95d5a926f2567c
+      enabled: 1
+      center: 1.3
+      width: 0.9
+      bottom: 0
+      height: 2.1
+      nextScene: 1
+  - name: "S2 TV \u524D\u7DB2\u683C\uFF08\u8ACB\u4F9D\u5C55\u5834\u8ABF\u6574\uFF09"
+    id: c8c873e496de46b6871e3d85c5360cc8
+    a: {x: 2.65, y: 0, z: -2.45}
+    b: {x: 2.65, y: 0, z: -0.55}
+    height: 2.5
+    flipInward: 0
+    openings: []
+  steps:
+  - name: "D1 \u89F8\u767C\u5F8C\u5167\u7E2E 0.15m"
+    wallId: 040e978c7b5149aab9c6ce05ebc3f9c4
+    distance: 0.15
+  - name: "D2 \u89F8\u767C\u5F8C\u5167\u7E2E 0.15m"
+    wallId: 53cb10bb6690424ead3b7e8e5a2af6e9
+    distance: 0.15
+  - name: "D3 \u89F8\u767C\u5F8C\u5167\u7E2E 0.15m"
+    wallId: 36fc2e53b49b4db68d29fbab8c48e05a
+    distance: 0.15
+  - name: "S2 TV \u524D\u518D\u5167\u7E2E 0.15m"
+    wallId: c8c873e496de46b6871e3d85c5360cc8
+    distance: 0.15
+  revealDistance: 0.3
+  gridSpacing: 0.25
+  lineWidth: 0.008
+  gridMaterial: {fileID: 2100000, guid: 45c08806db74cc24ca12e06f0224aff2, type: 2}
+  headset: {fileID: 0}
+  automaticShrinkOnApproach: 0
 --- !u!1 &1547894662513790172
 GameObject:
   m_ObjectHideFlags: 0
