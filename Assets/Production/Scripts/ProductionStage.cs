@@ -6,6 +6,7 @@ namespace WalkingExperience.Production
     {
         public GameObject content;
         public Transform entry;
+        public Transform transitionAnchor;
         public Material skybox;
         public Color ambient = new(0.5f, 0.5f, 0.5f);
         public S1S2Atmosphere atmosphere;
@@ -18,6 +19,7 @@ namespace WalkingExperience.Production
             boundaries = GetComponentsInChildren<EditableBoundary>(true);
             foreach (var b in boundaries)
             { b.headset = owner.headset; b.Warmup(); b.DoorCrossed -= Next; b.DoorCrossed += Next; }
+            var s3=GetComponentInChildren<S3Experience>(true);if(s3)s3.headset=owner.headset;
         }
         void Next(string id)
         {
@@ -34,6 +36,20 @@ namespace WalkingExperience.Production
                 Vector3 delta = head.position - entry.position; delta.y = -entry.position.y;
                 transform.position += delta;
             }
+            Activate();
+        }
+        public void ShowAtDoor(Vector3 position,Quaternion rotation)
+        {
+            var anchor=transitionAnchor?transitionAnchor:entry;
+            if(anchor)
+            {
+                float angle=Vector3.SignedAngle(Vector3.ProjectOnPlane(anchor.forward,Vector3.up),Vector3.ProjectOnPlane(rotation*Vector3.forward,Vector3.up),Vector3.up);
+                transform.RotateAround(anchor.position,Vector3.up,angle);transform.position+=position-anchor.position;
+            }
+            Activate();
+        }
+        void Activate()
+        {
             RenderSettings.skybox = skybox; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = ambient; RenderSettings.fog = false;
             if (content) content.SetActive(true);

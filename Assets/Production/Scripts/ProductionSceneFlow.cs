@@ -23,6 +23,7 @@ namespace WalkingExperience.Production
         public float LastTransitionSeconds { get; private set; }
         public float MaximumTransitionFrameMilliseconds { get; private set; }
         readonly Dictionary<int, ProductionStage> loaded = new();
+        public ProductionStage ActiveStage => loaded.TryGetValue(CurrentIndex,out var stage)?stage:null;
         bool loading;
         MaterialPropertyBlock fadeBlock;
         float fade;
@@ -36,6 +37,11 @@ namespace WalkingExperience.Production
             StartCoroutine(Switch(index)); return true;
         }
         public void NextScene() { GoTo(CurrentIndex + 1); }
+        public bool GoToClosedDoorStage(int index,Transform doorAnchor,Transform guide)
+        {
+            if(Busy||!doorAnchor||index<0||index>=chapters.Length||index==CurrentIndex)return false;
+            StartCoroutine(Switch(index,true,doorAnchor.position,doorAnchor.rotation,guide?guide.position:Vector3.zero,guide?guide.rotation:Quaternion.identity,guide));return true;
+        }
         void SetFade(float value)
         {
             fade = value;
@@ -76,12 +82,12 @@ namespace WalkingExperience.Production
             loaded.Remove(index);
             if (stage) { stage.Hide(); var operation = SceneManager.UnloadSceneAsync(stage.gameObject.scene); if (operation != null) yield return operation; }
         }
-        IEnumerator Switch(int index)
+        IEnumerator Switch(int index,bool closedDoor=false,Vector3 doorPosition=default,Quaternion doorRotation=default,Vector3 guidePosition=default,Quaternion guideRotation=default,bool hasGuide=false)
         {
             Busy = true; LastError = null; MaximumTransitionFrameMilliseconds = 0f;
             float started = Time.realtimeSinceStartup;
             LastSwitchWasPreloaded = loaded.ContainsKey(index);
-            yield return FadeTo(1f);
+            if(!closedDoor)yield return FadeTo(1f);
             while (loading) yield return null;
             var stale = new List<int>(loaded.Keys);
             foreach (int key in stale) if (key != CurrentIndex && key != index) yield return Remove(key);
@@ -91,13 +97,19 @@ namespace WalkingExperience.Production
             int previous = CurrentIndex;
             if (loaded.TryGetValue(previous, out var old) && old) old.Hide();
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            next.Show(headset); clock.Stop(); LastActivationMilliseconds = clock.Elapsed.TotalMilliseconds;
+            if(closedDoor)
+            {
+                next.ShowAtDoor(doorPosition,doorRotation);
+                var s3=next.GetComponentInChildren<S3Experience>();if(s3&&hasGuide)s3.AdoptButterflyPose(guidePosition,guideRotation);
+            }
+            else next.Show(headset);
+            clock.Stop(); LastActivationMilliseconds = clock.Elapsed.TotalMilliseconds;
             CurrentIndex = index; ReadyNextIndex = -1;
             yield return null;
             if (previous >= 0 && previous != index) yield return Remove(previous);
             // Asset release happens while the view is covered, never during visible walking.
-            if (previous >= 0) yield return Resources.UnloadUnusedAssets();
-            yield return FadeTo(0f);
+            if (previous >= 0&&!closedDoor) yield return Resources.UnloadUnusedAssets();
+            if(!closedDoor)yield return FadeTo(0f);
             LastTransitionSeconds = Time.realtimeSinceStartup - started; Busy = false;
             if (preloadNext && index + 1 < chapters.Length) StartCoroutine(Preload(index + 1));
         }

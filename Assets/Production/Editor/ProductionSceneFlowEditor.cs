@@ -10,7 +10,7 @@ public sealed class ProductionSceneFlowEditor : Editor
     {
         var flow = (ProductionSceneFlow)target;
         EditorGUILayout.LabelField("製作版換場控制", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("Play 後按下方章節按鈕。下一場會先預載，換場以短淡出交接，頭顯 Rig 持續存在。S3～S5 詳細互動尚未接入。", MessageType.Info);
+        EditorGUILayout.HelpBox("Play 後按下方章節按鈕。下一場會先預載，換場以短淡出交接，頭顯 Rig 持續存在。S2→S3 使用關門定位交接；S3 可走牆與蹲下穿洞，後續章節互動待接。", MessageType.Info);
         EditorGUILayout.LabelField("目前章節", flow.CurrentIndex >= 0 ? flow.chapters[flow.CurrentIndex].name : "準備中");
         EditorGUILayout.LabelField("下一場已預載", flow.ReadyNextIndex >= 0 ? flow.chapters[flow.ReadyNextIndex].name : "尚未完成／最後一場");
         EditorGUILayout.LabelField("換場中", flow.Busy ? "是" : "否");

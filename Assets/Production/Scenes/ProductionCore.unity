@@ -1035,6 +1035,7 @@ GameObject:
   m_Component:
   - component: {fileID: 872613309}
   - component: {fileID: 872613308}
+  - component: {fileID: 872613310}
   m_Layer: 0
   m_Name: "Experience Flow\uFF08\u63DB\u5834\u63A7\u5236\uFF09"
   m_TagString: Untagged
@@ -1059,8 +1060,8 @@ MonoBehaviour:
   chapters:
   - name: "S1\uFF0BS2 \u9580\u8207\u9577\u5ECA"
     scenePath: Assets/Production/Scenes/World_S1S2.unity
-  - name: "S3\uFF0BS4 \u7C89\u8272\u623F\u9593"
-    scenePath: Assets/Production/Scenes/World_PinkRoom.unity
+  - name: "S3 \u7C89\u8272\u6642\u9418\u8D70\u5ECA\uFF0F\u8D70\u7246"
+    scenePath: Assets/Production/Scenes/World_S3.unity
   - name: "S5 \u7F8E\u63F4\u5927\u6A13"
     scenePath: Assets/Production/Scenes/World_Building.unity
   fadeSeconds: 0.25
@@ -1080,6 +1081,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &872613310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 872613307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a418109467fb9194eaf12f0671f8611b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.BoundaryOutsideView
+  flow: {fileID: 872613308}
+  solidColorOutside: 1
+  outsideColor: {r: 0, g: 0, b: 1, a: 1}
+  crossingTolerance: 0.005
+  whiteRoomBounds:
+    m_Center: {x: 2.9, y: 1.255, z: -1.2}
+    m_Extent: {x: 1.1, y: 1.2, z: 1.3}
 --- !u!1 &1025671937
 GameObject:
   m_ObjectHideFlags: 0
