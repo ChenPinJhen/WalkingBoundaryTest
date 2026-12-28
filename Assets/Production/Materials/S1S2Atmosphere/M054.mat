@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Cut: 0
+    - _Cut: 0.4
     - _Grid: 0
     - _ID: 54
     - _Mode: 0

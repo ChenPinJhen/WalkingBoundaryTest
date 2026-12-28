@@ -55,7 +55,7 @@ namespace WalkingExperience.Production
                 foreach(var plane in planes)
                 {
                     if(!plane||plane.SignedDistance(position)>=-crossingTolerance)continue;
-                    bool opening=plane==experience.ceilingGrid&&step>=S3Experience.Step.WallWalking&&experience.HeadHeight(position)<=experience.crouchHeadHeight&&plane.InsideOpening(position,experience.openingMargin);
+                    bool opening=plane==experience.ceilingGrid&&experience.CanUseCrawlOpening(position);
                     if(!opening){hall=false;break;}
                 }
                 return step==S3Experience.Step.EnterPinkHall?!(white||hall):!hall;

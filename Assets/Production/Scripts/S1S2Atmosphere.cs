@@ -29,6 +29,10 @@ namespace WalkingExperience.Production
         [Range(0.1f, 5f)] public float butterflyLightRange = 1.8f;
         [Range(0f, 8f), Tooltip("蝴蝶對門洞材質的照明倍率；不影響門洞遮罩。")]
         public float portalLightStrength = 2.5f;
+        [Range(1f,5f),Tooltip("自訂場景材質的蝴蝶光衰減；越大，亮區越集中。")]
+        public float butterflyFalloffPower = 2.5f;
+        [Range(0f,1f),Tooltip("暗面保留的補光；越低，明暗轉折越明顯。")]
+        public float butterflyLightWrap = .08f;
         [Header("蝴蝶光暈 Bloom")]
         public bool bloomEnabled = true;
         [Range(0f, 2f)] public float bloomIntensity = 0.35f;
@@ -79,6 +83,7 @@ namespace WalkingExperience.Production
             Shader.SetGlobalColor("_S1Ambient", ambientTint.linear * worldBrightness);
             Shader.SetGlobalFloat("_S1Background", backgroundBrightness);
             Shader.SetGlobalFloat("_S1GridBrightness", modelGridBrightness);
+            Shader.SetGlobalVector("_S1LightShape",new Vector4(butterflyFalloffPower,butterflyLightWrap,0,0));
             Shader.SetGlobalColor("_S1FogColor", fogColor.linear);
             Shader.SetGlobalVector("_S1Fog", new Vector4(fogStart, Mathf.Max(0.1f, fogEnd - fogStart), fogEnabled ? 1f : 0f, 0f));
             var p = butterflyLight ? butterflyLight.transform.position : Vector3.zero;

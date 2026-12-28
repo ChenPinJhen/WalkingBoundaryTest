@@ -31,8 +31,8 @@ namespace WalkingExperience.Production
         [Min(.1f)] public float rotatedRoomHeight = 1.4f;
         [Min(0f)] public float headClearance = .12f;
         [Header("蹲下鑽洞")]
-        [Min(.3f)] public float crouchHeadHeight = 1.1f;
-        [Range(.02f,.25f)] public float openingMargin = .1f;
+        [Min(.3f)] public float crouchHeadHeight = 1.2f;
+        [Range(.02f,.25f)] public float openingMargin = .03f;
         [Header("網格與音效")]
         public S3GridPlane door06Grid, door07Grid, climbWallGrid, oppositeWallGrid, originalFloorGrid, ceilingGrid;
         public AudioSource butterflySource, boundarySource;
@@ -93,6 +93,8 @@ namespace WalkingExperience.Production
             butterfly.SetPositionAndRotation(worldPosition,worldRotation);flight=worldRoot.InverseTransformPoint(worldPosition);flightReady=true;
         }
         public float HeadHeight(Vector3 point)=>transform.InverseTransformPoint(point).y-floorHeight;
+        public bool CanUseCrawlOpening(Vector3 point)=>CurrentStep>=Step.WallWalking&&ceilingGrid&&ceilingGrid.InsideOpening(point,openingMargin)&&HeadHeight(point)<=crouchHeadHeight;
+        public string CrawlStatus=>CurrentStep==Step.TunnelEntered?"已鑽出洞口":CurrentStep!=Step.WallWalking?"尚未到 90° 走牆階段":!headset?"尚未取得頭顯":!ceilingGrid||!ceilingGrid.InsideOpening(headset.position,openingMargin)?"頭部未對準洞口有效範圍":!IsCrouching?$"需再蹲低：{HeadHeight(headset.position):F2}m > {crouchHeadHeight:F2}m":"已對準且夠低，可向洞口前進";
         bool InHall(Vector3 p)=>p.x>.3f&&p.x<1.75f&&p.z>-2.55f&&p.z<3.15f;
         void Update()
         {
@@ -128,7 +130,7 @@ namespace WalkingExperience.Production
                     if(before>0&&after<=0)
                     {
                         Vector3 crossing=Vector3.Lerp(previousHead,headset.position,before/(before-after));
-                        if(ceilingGrid.InsideOpening(crossing,openingMargin)&&HeadHeight(crossing)<=crouchHeadHeight)
+                        if(CanUseCrawlOpening(crossing))
                         {SetStep(Step.TunnelEntered);TunnelEntered?.Invoke();}
                     }
                 }

@@ -32,8 +32,8 @@
 | Minimum Floor Lift | 0.25m，虛擬地面補償下限 |
 | Rotated Room Height | 1.4m，原走廊寬度轉成高度 |
 | Head Clearance | 0.12m，依頭高計算地面補償 |
-| Crouch Head Height | 頭顯相對原實體地面低於 1.1m 才能通過 |
-| Opening Margin | 洞口邊緣保留 0.1m 通過餘量 |
+| Crouch Head Height | 頭顯相對原實體地面低於 1.2m 才能通過 |
+| Opening Margin | 洞口邊緣保留 0.03m 通過餘量 |
 
 素材走廊轉 90° 後淨高只有 1.4m。地面補償只平移虛擬房間，保留模型比例與頭顯追蹤；請在頭顯裡確認觀感並依觀眾身高調整。
 
@@ -51,6 +51,10 @@ S3 的亮度、薄霧與蝴蝶光暈沿用 Content 上的 **S1S2 Atmosphere** �
 - S2 關門區域：選 S1_VR 的 **S2S3 Handoff**，在 Scene 拖黃色框。座標以 5 號門為基準。
 - Headset 由 Core 在播放時指定，跨場景的編輯期欄位空白不影響播放接線。
 - 永久保存數值，請停止 Play 後修改並儲存場景。
+
+洞口補充：六面網格已確認都在可旋轉世界下，不需要另轉一次。Play 的 S3 Experience 現在顯示洞口狀態與頭高，指出是否未對準或還不夠低；通過和越界全藍共用同一判定。無頭顯的 Editor 測試可按住 C 蹲下，放開站起；XR 啟用時不覆寫真實追蹤，必須本人蹲下。1.15m 頭高對準中央的通過已測試；站立及框邊仍會全藍。
+
+最新暗場改為底光約 0.012、主光 0、蝴蝶燈半徑 2.3m、霧 1.2～4.5m；白房材質的最低底光改由 Model Grid Brightness 控制，不再固定自亮 0.65。細節見操作手冊第 9 節。
 
 2026-12-28 更新：蝴蝶改用 Production/Animation/ButterflyWingLoop 的約 3.79 秒拍翅循環，移除舊片段的靜止尾段；原外觀、材質與飛行路點保留。D4 改用真正的 D4_Open 副本，開完才切 S1Background 至你指定的 S2AudioMixer／Background；D5 的綠色深度線與紅色重開線見 S2S3 Handoff。
 

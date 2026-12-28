@@ -15,6 +15,7 @@ public sealed class S3ExperienceEditor : Editor
             EditorGUILayout.LabelField("階段",s.CurrentStep.ToString());
             EditorGUILayout.LabelField("門的嘗試",$"06：{s.Door06Visited}　07：{s.Door07Visited}");
             EditorGUILayout.LabelField("旋轉／頭部高度",$"{s.RotationProgress*90f:F1}°　{(s.headset?s.HeadHeight(s.headset.position):0):F2}m　蹲下：{s.IsCrouching}");
+            EditorGUILayout.HelpBox("洞口："+s.CrawlStatus,MessageType.None);
             if(GUILayout.Button("測試：直接進粉色走廊引導"))s.SetStep(S3Experience.Step.GuideDoor06);
             if(GUILayout.Button("測試：蝴蝶上牆階段"))s.SetStep(S3Experience.Step.ButterflyUpWall);
             if(GUILayout.Button("測試：開始依行走旋轉"))s.BeginRotation();

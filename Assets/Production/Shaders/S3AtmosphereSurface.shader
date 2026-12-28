@@ -17,7 +17,7 @@ SubShader {
  #include "UnityCG.cginc"
  struct app {float4 vertex:POSITION; float3 normal:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
  struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 n:TEXCOORD1;float3 p:TEXCOORD2;float3 w:TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO};
- float _S1AtmosphereActive;float4 _S1Ambient,_S1Butterfly,_S1ButterflyColor,_S1Fog,_S1FogColor;
+ float _S1AtmosphereActive,_S1GridBrightness;float4 _S1Ambient,_S1Butterfly,_S1ButterflyColor,_S1Fog,_S1FogColor,_S1LightShape;
  sampler2D _MainTex;float4 _Color;float _Glow,_Mode,_Dark;
  v2f vert(app v){
  v2f o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_OUTPUT(v2f,o);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
@@ -39,9 +39,10 @@ SubShader {
   float3 result=c*_Glow;
  if(_S1AtmosphereActive>.5){
   float3 toLight=_S1Butterfly.xyz-i.w;
-  float d=length(toLight);float falloff=saturate(1-d/max(.1,_S1Butterfly.w));falloff*=falloff;
-  float diffuse=.15+.85*abs(dot(n,toLight/max(.001,d)));
-  result*=_Mode==1?max(_S1Ambient.rgb,.65):_S1Ambient.rgb;
+  float d=length(toLight);float falloff=pow(saturate(1-d/max(.1,_S1Butterfly.w)),max(1,_S1LightShape.x));
+  if(dot(n,_WorldSpaceCameraPos-i.w)<0)n=-n;
+  float wrap=saturate(_S1LightShape.y);float diffuse=wrap+(1-wrap)*saturate(dot(n,toLight/max(.001,d)));
+  result*=_Mode==1?max(_S1Ambient.rgb,_S1GridBrightness.xxx):_S1Ambient.rgb;
   result+=albedo*_S1ButterflyColor.rgb*falloff*diffuse*(_Mode==2?.15:.35);
   float fog=saturate((length(_WorldSpaceCameraPos-i.w)-_S1Fog.x)/max(.1,_S1Fog.y))*_S1Fog.z;
   result=lerp(result,_S1FogColor.rgb,fog);

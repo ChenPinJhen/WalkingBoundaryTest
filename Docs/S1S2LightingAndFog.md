@@ -1,5 +1,7 @@
 # S1S2 暗場、薄霧與蝴蝶引導光
 
+> 最新操作以 [製作版操作手冊](操作手冊.md) 第 9 節為準。本頁下表保留初版紀錄；最新 S1S2／S3 已改為 World Brightness 0.012、主光 0、霧 1.2～4.5m、蝴蝶燈 1.6／2.3m，新增 Falloff Power 與 Light Wrap。天空使用獨立 ButterflyNightSky 材質，Exposure 0.01；保留原 Sky1。
+
 修改前備份：GitHub 分支 `backup/before-s1s2-dark-fog-2026-12-21`，commit `cef24c3`。
 
 ## 在哪裡自己調

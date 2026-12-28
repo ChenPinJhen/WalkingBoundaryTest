@@ -10,10 +10,18 @@ namespace WalkingExperience.Production
     {
         public float speed = 1.2f;
 #if UNITY_EDITOR
+        [Min(.2f)] public float editorStandingHeight=1.6f;
+        [Min(.2f),Tooltip("沒有頭顯的 Editor 測試：按住 C 蹲下，放開站起來。")]
+        public float editorCrouchHeight=.95f;
         Transform trackingSpace;
         Vector3 originalTrackingPosition;
         void Awake() { var rig = GetComponentInChildren<OVRCameraRig>(); if (rig) { trackingSpace = rig.trackingSpace; originalTrackingPosition = trackingSpace.localPosition; } }
-        void LateUpdate() { if (trackingSpace) trackingSpace.localPosition = XRSettings.isDeviceActive ? originalTrackingPosition : originalTrackingPosition + Vector3.up * 1.6f; }
+        void LateUpdate()
+        {
+            if(!trackingSpace)return;
+            bool crouch=Keyboard.current!=null&&Keyboard.current.cKey.isPressed;
+            trackingSpace.localPosition=XRSettings.isDeviceActive?originalTrackingPosition:originalTrackingPosition+Vector3.up*(crouch?editorCrouchHeight:editorStandingHeight);
+        }
         void OnDisable() { if (trackingSpace) trackingSpace.localPosition = originalTrackingPosition; }
         void Update()
         {

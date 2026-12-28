@@ -21,6 +21,7 @@ sampler2D _MainTex; float4 _Color,_MainTex_ST;float _ID,_Mode,_Grid,_Cut;
 float4x4 _Gate[5];float4 _Size[5];
 float _S1AtmosphereActive, _S1Background, _S1GridBrightness;
 float4 _S1Ambient, _S1FogColor, _S1Fog, _S1Butterfly, _S1ButterflyColor;
+float4 _S1LightShape;
 struct InV {float4 pos:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
 struct V {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 w:TEXCOORD1;UNITY_VERTEX_OUTPUT_STEREO};
 V vert(InV a){
@@ -85,8 +86,10 @@ float4 frag(V i):SV_Target{
  }
  if(_Grid>.5){
  float3 p=loc(4,i.w)*5;
- float3 d=abs(frac(p+.5)-.5);
- float edge=max(min(d.x,d.y),min(max(d.x,d.y),d.z));
+ float3 planeNormal=abs(normalize(cross(ddx(p),ddy(p))+float3(.000001,.000001,.000001)));
+ float2 plane=planeNormal.x>planeNormal.y&&planeNormal.x>planeNormal.z?p.zy:(planeNormal.y>planeNormal.z?p.xz:p.xy);
+ float2 d=abs(frac(plane+.5)-.5);
+ float edge=min(d.x,d.y);
  float aa=max(.002,fwidth(edge));
  c.rgb=lerp(float3(.08,.15,.93),float3(.76,.80,.9),smoothstep(.018-aa,.018+aa,edge));
  }
@@ -97,8 +100,10 @@ float4 frag(V i):SV_Target{
   float3 toLight=_S1Butterfly.xyz-i.w;
   float distanceToLight=length(toLight);
   float falloff=saturate(1-distanceToLight/max(.1,_S1Butterfly.w));
-  falloff*=falloff;
-  float diffuse=.15+.85*abs(dot(n,toLight/max(.001,distanceToLight)));
+  falloff=pow(falloff,max(1,_S1LightShape.x));
+  if(dot(n,eye-i.w)<0)n=-n;
+  float wrap=saturate(_S1LightShape.y);
+  float diffuse=wrap+(1-wrap)*saturate(dot(n,toLight/max(.001,distanceToLight)));
   bool background=(_ID>=46 && _ID<=48)||m==6;
   float3 illumination=background ? _S1Background.xxx : _S1Ambient.rgb+_S1ButterflyColor.rgb*falloff*diffuse;
   if(_Grid>.5)illumination=max(illumination,_S1GridBrightness.xxx);
