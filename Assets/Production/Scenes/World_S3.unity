@@ -2001,6 +2001,16 @@ Transform:
   m_Children: []
   m_Father: {fileID: 647667009}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!4 &462448886 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8641417352388627473, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+  m_PrefabInstance: {fileID: 908138803}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &462448887 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5576574095792282730, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+  m_PrefabInstance: {fileID: 908138803}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &476230947
 GameObject:
   m_ObjectHideFlags: 0
@@ -8269,6 +8279,31 @@ MonoBehaviour:
   - {fileID: 1877389704}
   - {fileID: 782221410}
   - {fileID: 858880276}
+  doorLights:
+  - name: "Door05 \u9580\u5F8C\u5149"
+    slot: 5
+    anchor: {fileID: 462448887}
+    localOffset: {x: 0.38, y: 1, z: 0}
+    color: {r: 0.85, g: 0.91, b: 1, a: 1}
+    intensity: 1.25
+    range: 1.65
+    seamGlow: 1.8
+  - name: "Door06 \u9580\u5F8C\u5149"
+    slot: 6
+    anchor: {fileID: 462448886}
+    localOffset: {x: 0, y: 1, z: 0.38}
+    color: {r: 0.48, g: 0.82, b: 1, a: 1}
+    intensity: 1.25
+    range: 1.65
+    seamGlow: 1.8
+  - name: "Door07 \u9580\u5F8C\u5149"
+    slot: 7
+    anchor: {fileID: 746691489}
+    localOffset: {x: 0, y: 1, z: -0.38}
+    color: {r: 1, g: 0.68, b: 0.4, a: 1}
+    intensity: 1.25
+    range: 1.65
+    seamGlow: 1.8
 --- !u!4 &1089383266
 Transform:
   m_ObjectHideFlags: 0

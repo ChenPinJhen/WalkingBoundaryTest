@@ -45,7 +45,7 @@ namespace WalkingExperience.Production
         public bool Door07Visited { get; private set; }
         public float RotationProgress { get; private set; }
         public bool IsButterflyTravelling { get; private set; }
-        public bool IsCrouching => headset && HeadHeight(headset.position) <= crouchHeadHeight;
+        public bool IsCrouching => headset && HeadHeight(headset.position) <= CrawlLimit;
         public float CurrentFloorLift { get; private set; }
         public event Action TunnelEntered;
         [NonSerialized] public float previewProgress;
@@ -93,14 +93,23 @@ namespace WalkingExperience.Production
             butterfly.SetPositionAndRotation(worldPosition,worldRotation);flight=worldRoot.InverseTransformPoint(worldPosition);flightReady=true;
         }
         public float HeadHeight(Vector3 point)=>transform.InverseTransformPoint(point).y-floorHeight;
-        public bool CanUseCrawlOpening(Vector3 point)=>CurrentStep>=Step.WallWalking&&ceilingGrid&&ceilingGrid.InsideOpening(point,openingMargin)&&HeadHeight(point)<=crouchHeadHeight;
-        public string CrawlStatus=>CurrentStep==Step.TunnelEntered?"已鑽出洞口":CurrentStep!=Step.WallWalking?"尚未到 90° 走牆階段":!headset?"尚未取得頭顯":!ceilingGrid||!ceilingGrid.InsideOpening(headset.position,openingMargin)?"頭部未對準洞口有效範圍":!IsCrouching?$"需再蹲低：{HeadHeight(headset.position):F2}m > {crouchHeadHeight:F2}m":"已對準且夠低，可向洞口前進";
+        // The rolled room is raised to leave standing headroom. Measure crouch
+        // from that floor, with a cap below the tracked standing height.
+        public bool InEntryZone(Vector3 p)
+        {
+            float depth=-ceilingGrid.SignedDistance(p);
+            return depth>=0 && depth<=.45f;
+        }
+        public float CrawlLimit => Mathf.Min(crouchHeadHeight+CurrentFloorLift,observedStandingHeight-.18f);
+        public bool InCrawlAperture(Vector3 point)=>CurrentStep>=Step.WallWalking&&ceilingGrid&&ceilingGrid.InsideOpening(point,openingMargin);
+        public bool CanUseCrawlOpening(Vector3 point)=>InCrawlAperture(point)&&HeadHeight(point)<=CrawlLimit;
+        public string CrawlStatus=>CurrentStep==Step.TunnelEntered?"已鑽出洞口":CurrentStep!=Step.WallWalking?"尚未到 90° 走牆階段":!headset?"尚未取得頭顯":!InCrawlAperture(headset.position)?"頭部未對準洞口有效範圍":!IsCrouching?$"需再蹲低：{HeadHeight(headset.position):F2}m > {CrawlLimit:F2}m":"已對準且夠低，可向洞口前進";
         bool InHall(Vector3 p)=>p.x>.3f&&p.x<1.75f&&p.z>-2.55f&&p.z<3.15f;
         void Update()
         {
             if(!Application.isPlaying||!headset||!worldRoot)return;
             foreach(var g in grids)if(g)g.headset=headset;
-            observedStandingHeight=Mathf.Max(observedStandingHeight,HeadHeight(headset.position));
+            if(CurrentStep<Step.RotatingRoom)observedStandingHeight=Mathf.Max(observedStandingHeight,HeadHeight(headset.position));
             Vector3 localHead=worldRoot.InverseTransformPoint(headset.position);
             if(CurrentStep==Step.WhiteRoomWaiting&&sequence&&sequence.door&&sequence.door.enabled)
             {
@@ -134,6 +143,9 @@ namespace WalkingExperience.Production
                         {SetStep(Step.TunnelEntered);TunnelEntered?.Invoke();}
                     }
                 }
+                // Recover if the wearer leans through first and crouches a few frames later.
+                if(CurrentStep==Step.WallWalking && InEntryZone(headset.position) && CanUseCrawlOpening(headset.position))
+                {SetStep(Step.TunnelEntered);TunnelEntered?.Invoke();}
                 previousHead=headset.position;sampled=true;
             }
             UpdateButterfly();

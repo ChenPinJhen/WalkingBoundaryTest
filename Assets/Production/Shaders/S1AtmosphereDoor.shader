@@ -21,6 +21,13 @@ sampler2D _MainTex; float4 _Color,_MainTex_ST;float _ID,_Mode,_Grid,_Cut;
 float4x4 _Gate[5];float4 _Size[5];
 float _S1AtmosphereActive, _S1Background, _S1GridBrightness;
 float4 _S1Ambient, _S1FogColor, _S1Fog, _S1Butterfly, _S1ButterflyColor;
+float4 _DoorPos[5],_DoorTint[5];
+float3 doorLight(float3 w,int index){
+ float3 v=w-_DoorPos[index].xyz;
+ float r=_DoorPos[index].w;
+ float a=saturate(1-dot(v,v)/max(.01,r*r));
+ return _DoorTint[index].rgb*(a*a*a);
+}
 float4 _S1LightShape;
 struct InV {float4 pos:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
 struct V {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 w:TEXCOORD1;UNITY_VERTEX_OUTPUT_STEREO};
@@ -106,6 +113,10 @@ float4 frag(V i):SV_Target{
   float diffuse=wrap+(1-wrap)*saturate(dot(n,toLight/max(.001,distanceToLight)));
   bool background=(_ID>=46 && _ID<=48)||m==6;
   float3 illumination=background ? _S1Background.xxx : _S1Ambient.rgb+_S1ButterflyColor.rgb*falloff*diffuse;
+  if(!background){
+   if(m>=1&&m<=5)illumination+=doorLight(i.w,m-1);
+   else { [unroll] for(int j=0;j<5;j++)illumination+=doorLight(i.w,j); }
+  }
   if(_Grid>.5)illumination=max(illumination,_S1GridBrightness.xxx);
   c.rgb*=illumination;
   float fog=saturate((length(eye-i.w)-_S1Fog.x)/max(.1,_S1Fog.y))*_S1Fog.z;

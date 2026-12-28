@@ -44,6 +44,44 @@ namespace WalkingExperience.Production
         public Light mainLight;
         public Volume glowVolume;
         public Renderer[] butterflyRenderers;
+        [System.Serializable]
+        public class DoorLight
+        {
+            public string name;
+            [HideInInspector] public int slot;
+            public Transform anchor;
+            public Vector3 localOffset = new(0,1,.38f);
+            public Color color = new(1,.72f,.42f);
+            [Range(0,8)] public float intensity = 1.25f;
+            [Range(.1f,5)] public float range = 1.65f;
+            [Tooltip("D6、D7 的門縫及貓眼亮度倍率")]
+            [Range(0,8)] public float seamGlow = 1.8f;
+        }
+        [Header("門後照明（每扇門獨立調整）")]
+        public DoorLight[] doorLights = new DoorLight[0];
+        readonly Vector4[] doorPositions = new Vector4[5], doorColors = new Vector4[5];
+        void ApplyDoors()
+        {
+            for(int j=0;j<5;j++)
+            {
+                doorColors[j]=Vector4.zero;
+                doorPositions[j]=new Vector4(0,0,0,1);
+            }
+            foreach(var d in doorLights)
+            {
+                if(d==null || !d.anchor || !d.anchor.gameObject.activeInHierarchy)continue;
+                int j=d.slot>=5?d.slot-5:d.slot;
+                if(j<0 || j>=5)continue;
+                var p=d.anchor.TransformPoint(d.localOffset);
+                doorPositions[j]=new Vector4(p.x,p.y,p.z,Mathf.Max(.1f,d.range));
+                var c=d.color.linear*d.intensity;
+                doorColors[j]=new Vector4(c.r,c.g,c.b,d.seamGlow);
+                if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
+                if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
+            }
+            Shader.SetGlobalVectorArray("_DoorPos",doorPositions);
+            Shader.SetGlobalVectorArray("_DoorTint",doorColors);
+        }
         VolumeProfile transientProfile;
         Bloom bloom;
         sealed class EmissionSlot
@@ -78,6 +116,7 @@ namespace WalkingExperience.Production
                 butterflyLight.range = butterflyLightRange;
                 butterflyLight.shadows = LightShadows.None;
             }
+            ApplyDoors();
             ApplyEmission();
             Shader.SetGlobalFloat("_S1AtmosphereActive", 1f);
             Shader.SetGlobalColor("_S1Ambient", ambientTint.linear * worldBrightness);
