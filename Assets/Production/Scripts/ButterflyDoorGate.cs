@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WalkingExperience.Production
@@ -16,6 +17,7 @@ namespace WalkingExperience.Production
         [Min(0.02f)] public float arrivalRadius = 0.2f;
         public bool Started { get; private set; }
         public bool IsOpen { get; private set; }
+        public event Action Opened;
         void OnEnable()
         {
             Started = IsOpen = false;
@@ -30,7 +32,13 @@ namespace WalkingExperience.Production
                 Started = true; animator.enabled = true;
                 animator.Play(openingState, 0, startNormalizedTime); animator.Update(0f);
             }
-            if (Started && animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f) IsOpen = true;
+            if (Started)
+            {
+                var state=animator.GetCurrentAnimatorStateInfo(0);
+                bool open=state.IsName(openingState)&&state.normalizedTime>=1f;
+                bool completed=open&&!IsOpen;IsOpen=open;
+                if(completed)Opened?.Invoke();
+            }
         }
         void OnDisable() { if (animator) animator.enabled = false; }
         void OnDrawGizmosSelected()

@@ -11,12 +11,12 @@ public static class VerifyThumbstickSpawnAudio
     static void Check(bool ok,string label){if(!ok)throw new Exception(label);checks++;}
     static async Task Until(Func<bool> f,string label){double end=EditorApplication.timeSinceStartup+40;while(!f()){if(EditorApplication.timeSinceStartup>end)throw new Exception(label);await Task.Delay(30);}}
     static AudioSource Audio(ProductionStage stage,string name)=>stage.GetComponentsInChildren<AudioSource>(true).Single(a=>a.name==name);
-    static void Source(AudioSource a,string clip)
+    static void Source(AudioSource a,string clip,bool background=false)
     {
         Check(a&&a.enabled&&a.clip&&a.clip.name==clip,"Missing enabled clip: "+clip);
-        Check(a.spatialize&&a.spatialBlend==1f,"Not spatial 3D: "+a.name);
-        Check(a.outputAudioMixerGroup&&a.outputAudioMixerGroup.name=="Door","Door mixer: "+a.name);
-        Check(a.playOnAwake&&a.loop&&!a.mute,"Ambience playback flags: "+a.name);
+        Check(a.spatialize&&a.spatialBlend==(background?0f:1f),"Unexpected spatial blend: "+a.name);
+        Check(a.outputAudioMixerGroup&&a.outputAudioMixerGroup.name==(background?"Background":"Door"),"Audio mixer: "+a.name);
+        Check(a.playOnAwake!=background&&a.loop&&!a.mute,"Ambience playback flags: "+a.name);
         Check(a.GetComponents<Component>().Any(c=>c&&c.GetType().Name=="MetaXRAudioSource"),"Meta spatial component: "+a.name);
     }
     public static async Task<string> Play()
@@ -29,9 +29,9 @@ public static class VerifyThumbstickSpawnAudio
         Check(Mathf.Abs(spawn.x+2.36f)<.02f&&Mathf.Abs(spawn.z+2f)<.02f,"Incorrect S1 head spawn");
         Check(spawn.x<b.transform.Find("D4").localPosition.x-.5f,"Spawn still inside S2 corridor");
         Check(!flow.GetComponent<BoundaryOutsideView>().Outside,"S1 spawn starts outside / blue");
-        var d2=Audio(stage,"D2Sound");var d4=Audio(stage,"D4Sound");Source(d2,"S1 Escalator Door");Source(d4,"S1 Exit wuth Aisle");
+        var d2=Audio(stage,"D2Sound");var d4=Audio(stage,"D4Sound");Source(d2,"S1 Escalator Door");Source(d4,"S1 Exit wuth Aisle",true);
         Check(!b.transform.Find("D4").gameObject.activeInHierarchy,"D4 should initially be hidden");
-        Check(d2.isPlaying&&d4.isPlaying,"D2/D4 ambience did not start");
+        Check(d2.isPlaying&&!d4.isPlaying,"D2 ambience / D4 background startup");
         var anchor=d4.GetComponent<DoorSoundAnchor>();
         Check(anchor&&anchor.door==b.transform.Find("D4"),"D4 spatial anchor lost");
         Check(Vector3.Distance(d4.transform.position,anchor.door.TransformPoint(anchor.localOffset))<.001f,"D4 source lost authored position");
@@ -61,7 +61,7 @@ public static class VerifyThumbstickSpawnAudio
             Check(UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(x=>x.isActiveAndEnabled)==1,"Audio listener count");
             rig.position=originalRigPosition;move.headset=originalBasis;
             Check(flow.GoTo(0),"Return S1 transition rejected");await Until(()=>flow.CurrentIndex==0&&!flow.Busy,"Return S1");
-            Check(Audio(flow.ActiveStage,"D4Sound").isPlaying,"D4 did not restart on chapter return");
+            Check(!Audio(flow.ActiveStage,"D4Sound").isPlaying,"D4 background restarted before opening on chapter return");
             return $"PASS {checks} checks: lower-left spawn outside corridor, stick dead zone / head-relative horizontal move / tracking preserved / transition pause, D2 D4 D7 spatial setup and runtime ambience, one XR rig and listener. Physical controller feel and headphones still require headset confirmation.";
         }finally{rig.position=originalRigPosition;move.headset=originalBasis;move.movementEnabled=originalEnabled;UnityEngine.Object.Destroy(basis);}
     }

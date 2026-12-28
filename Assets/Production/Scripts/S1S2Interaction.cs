@@ -48,6 +48,7 @@ namespace WalkingExperience.Production
         void Crossed(string id)
         {
             if (id != d4OpeningId || Contacts < 3 || InCorridor) return;
+            if (doors.Length<=3 || !doors[3] || !doors[3].IsOpen) return;
             InCorridor = true; GuideIndex = Mathf.Min(4, flightStops.Length - 1); SetPhase(true);
         }
         void Update()

@@ -43,6 +43,7 @@ public static class VerifyS3Experience
                 probe.transform.position=boundary.transform.TransformPoint(p+w.Inward*.7f);await Frames();
             }
             var d4=boundary.walls.Single(w=>w.openings.Any(o=>o.id==s1.d4OpeningId));var o4=d4.openings.Single(o=>o.id==s1.d4OpeningId);
+            await Until(()=>s1.doors[3].IsOpen,"D4 must open before crossing");
             var p4=boundary.Origin(d4,boundary.CompletedSteps)+d4.Along*o4.center+Vector3.up*1.6f;
             probe.transform.position=boundary.transform.TransformPoint(p4+d4.Inward*.12f);await Frames();
             probe.transform.position=boundary.transform.TransformPoint(p4-d4.Inward*.12f);await Frames();Check(s1.InCorridor,"D4 into S2");
