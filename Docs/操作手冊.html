@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WalkingBoundaryTest 製作版操作手冊</title>
+<style>
+:root{color-scheme:light;--ink:#18272e;--muted:#53656e;--accent:#006f79;--line:#dbe3e5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f7f7;color:var(--ink);font:16px/1.85 'Microsoft JhengHei','Noto Sans TC',sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:290px;overflow:auto;background:#102d36;color:#fff;padding:30px 22px}nav b{font-size:20px;display:block;margin-bottom:8px}nav p{font-size:13px;color:#b9d3d8}nav a{display:block;padding:7px 0;color:#d8eeee;text-decoration:none;font-size:14px;line-height:1.5}nav a:hover{color:#6ee7dd}
+main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;min-height:100vh}h1{font-size:32px;line-height:1.45;margin:0 0 24px}h2{font-size:24px;margin:56px 0 20px;padding-top:18px;border-top:2px solid var(--line);scroll-margin-top:18px}h3{font-size:19px;margin-top:30px}p{margin:14px 0}a{color:var(--accent)}strong{color:#043f49}code{background:#edf3f4;border-radius:4px;padding:2px 5px;font:14px/1.7 Consolas,'Microsoft JhengHei',monospace;overflow-wrap:anywhere}li{padding:4px 0}ul,ol{padding-left:26px}
+.table-scroll{overflow-x:auto;margin:22px 0}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7}th,td{text-align:left;vertical-align:top;padding:12px 14px;border:1px solid var(--line);min-width:130px}th{background:#eaf4f3;color:#084b52}tr:nth-child(even){background:#f8fafb}figure{margin:24px 0}img{max-width:100%;height:auto;border-radius:8px}figcaption{font-size:13px;color:var(--muted)}.topbar{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:25px}.topbar button{border:1px solid var(--line);border-radius:5px;padding:8px 14px;background:#fff;color:var(--accent);cursor:pointer}
+@media(max-width:1000px){nav{position:static;width:auto;max-height:330px}main{margin:0;padding:26px 22px}h1{font-size:27px}}
+@media print{nav,.topbar{display:none}main{margin:0;padding:0;max-width:none}body{background:#fff;font-size:11pt}h2{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit;text-decoration:none}code{font-size:10pt}.table-scroll{overflow:visible}table{font-size:10pt}th,td{min-width:0;padding:6px}h1{font-size:23pt}h2{font-size:17pt}}
+</style></head><body><nav><b>製作版操作手冊</b><p>WalkingBoundaryTest<br />2026-12-28 · 可離線閱讀</p><a href='#section-2'>1. 先知道要開哪個場景</a>
+<a href='#section-3'>2. 修改前後的固定習慣</a>
+<a href='#section-4'>3. 我想調什麼？快速索引</a>
+<a href='#section-5'>4. S1/S2 網格、門洞與限縮怎麼編</a>
+<a href='#section-10'>5. 蝴蝶與門動畫怎麼配</a>
+<a href='#section-13'>6. 白房關門、等待與 S3 交接</a>
+<a href='#section-14'>7. S3 房間旋轉與蹲洞</a>
+<a href='#section-18'>8. S3 網格與洞口怎麼編</a>
+<a href='#section-19'>9. 暗場、霧、蝴蝶亮度與輪廓</a>
+<a href='#section-21'>10. 聲音、空間音訊與頭顯輸出</a>
+<a href='#section-23'>11. 越界全藍與換場</a>
+<a href='#section-24'>12. 常見問題與排查順序</a>
+<a href='#section-25'>13. 每次大改後怎麼驗收</a>
+<a href='#section-26'>14. 這一版備份與取回方式</a>
+<a href='#section-27'>15. 延伸說明</a>
+</nav><main><div class="topbar"><button onclick="window.print()">列印／另存 PDF</button><span>Ctrl + F 搜尋參數名稱；左側點選章節。</span></div><h1 id='section-1'>WalkingBoundaryTest 製作版操作手冊</h1>
+<p>更新：2026-12-28。適用專案：<code>E:\VRProjects\WalkingBoundaryTest</code>，Unity 6000.3.15f1。</p>
+<p>這份手冊依目前已接好的製作版整理。舊 TestData、ImportTest 留作對照；正式修改以 Production 場景為主。數值範例是這版的參考值，若你後來改過，以 Inspector 現值為準。</p>
+<h2 id='section-2'>1. 先知道要開哪個場景</h2>
+<div class="table-scroll"><table><thead>
+<tr><th>想做的事</th><th>操作入口</th></tr>
+</thead><tbody>
+<tr><td>編輯 S1、S2，或從頭測體驗</td><td>Unity 選單 Tools → Walking Experience → 開啟製作版與 S1S2 編輯場景</td></tr>
+<tr><td>預覽 S3、編輯走牆與洞口</td><td>Tools → Walking Experience → 開啟 S3 與旋轉預覽</td></tr>
+<tr><td>Play 中直接切章節</td><td>選 ProductionCore 裡的 Experience Flow（換場控制），在 Production Scene Flow 按章節切換按鈕</td></tr>
+<tr><td>對照原始外觀</td><td>開 ImportTest；不要把它當正式製作場景修改</td></tr>
+<tr><td>對照舊測試工具</td><td>開 TestData；它不是目前正式互動的入口</td></tr>
+</tbody></table></div>
+<p><code>ProductionCore</code> 放常駐頭顯 Rig、換場與越界畫面；<code>World_S1S2</code> 放 S1/S2；<code>World_S3</code> 放粉色時鐘走廊與走牆；<code>World_Building</code> 放美援大樓換場測試內容。各內容 Scene 不需要再放一套 XR Rig。</p>
+<p><strong>Play 預設從 S1 開始，即使你編輯時開的是 S3。</strong> 想單測 S3，Play 後再用 Core 的章節按鈕切到 S3；再用 S3 Experience 的測試按鈕跳到走牆階段。</p>
+<h2 id='section-3'>2. 修改前後的固定習慣</h2>
+<ol>
+<li>想永久保留的修改，先停止 Play。Play 期間可試數值，但停止後通常會還原；記下滿意的值，停止後重填。</li>
+<li>用選單開對場景，選正確物件與元件。確認 Inspector 沒鎖住，Scene 的 Gizmos 已開啟。</li>
+<li>一次改一組參數，先看 Scene，再用 Game／頭顯確認。</li>
+<li>儲存改過的內容 Scene；若改 Core 的換場／藍畫面設定，也要儲存 ProductionCore。完成後確認所有改過的場景名稱都不再有未儲存的星號。</li>
+<li>場景內的 S1_VR 是 Prefab instance，這版多數正式接線保存在場景 Overrides。一般只需儲存 Scene；只有確定要影響所有 instance 時才 Overrides → Apply 回原 Prefab。</li>
+</ol>
+<p><strong>不要再執行 AgentScripts 的 Build／Configure 一次性建置器來「更新場景」</strong>，它們是建立與接線來源，可能重設你之後手調的位置。日常工作使用 Inspector 和 Scene 控制柄。</p>
+<h2 id='section-4'>3. 我想調什麼？快速索引</h2>
+<div class="table-scroll"><table><thead>
+<tr><th>想調整</th><th>選哪裡／欄位</th><th>往哪個方向改</th></tr>
+</thead><tbody>
+<tr><td>S1/S2 一整面網格的位置、長度</td><td>S1_VR → Editable Boundary → Scene 編輯網格</td><td>Scene 拖端點／中央控制柄</td></tr>
+<tr><td>S1/S2 門洞位置、大小</td><td>同上 → Scene 編輯門洞</td><td>拖青色缺口的位置、寬、高</td></tr>
+<tr><td>網格提早出現</td><td>Editable Boundary／S3 Grid Plane → Reveal Distance</td><td>增加距離，例如 0.3 改 0.4m</td></tr>
+<tr><td>網格更密、線更粗</td><td>Grid Spacing／Spacing、Line Width</td><td>間距變小更密；Line Width 變大更粗</td></tr>
+<tr><td>S1/S2 每次縮多少</td><td>Editable Boundary → 依序限縮事件 → Distance</td><td>目前每次 0.15m，依事件分別改</td></tr>
+<tr><td>想看到縮完的位置</td><td>已完成限縮次數、下一次限縮預覽</td><td>選第幾次並拖滑桿</td></tr>
+<tr><td>S1/S2 蝴蝶飛去哪</td><td>S1_VR → S1 S2 Interaction → Flight Stops</td><td>Scene 拖路點，可放到網格外</td></tr>
+<tr><td>蝴蝶飛快一點</td><td>S1/S2 的 Speed；S3 的 Flight Speed</td><td>增大，單位約 m/s</td></tr>
+<tr><td>蝴蝶等待觀眾的距離</td><td>Maximum Lead</td><td>增大後可領先更遠</td></tr>
+<tr><td>蝴蝶到哪裡才開門</td><td>每扇門的 ButterflyApproach 子物件</td><td>移動門前停等點，並確認 Arrival Radius</td></tr>
+<tr><td>白房何時關門</td><td>S1_VR → S2S3 Handoff → Entry Area</td><td>Scene 拖黃色框的位置與尺寸</td></tr>
+<tr><td>白房關門後等多久</td><td>S3 Content → S3 Experience → White Room Wait Seconds</td><td>秒數增加，等更久</td></tr>
+<tr><td>白房改播影片</td><td>S3 Experience → Video</td><td>放入 VideoClip；非空時等影片結束</td></tr>
+<tr><td>S3 蝴蝶路線</td><td>S3 Experience 的 8 個路點</td><td>Scene 拖帶名稱的移動控制柄</td></tr>
+<tr><td>走多遠才轉滿 90&#176;</td><td>S3 Experience → Rotation Walk Distance</td><td>增大後轉得較慢、走得較遠</td></tr>
+<tr><td>靠牆多久開始轉</td><td>Wall Approach Distance＋Wall Approach Point／Wall Rise Point</td><td>調啟動距離與路點對位</td></tr>
+<tr><td>蹲到多低才算通過</td><td>Crouch Head Height</td><td>增大比較容易過；降低需蹲更低</td></tr>
+<tr><td>洞口旁要留多少餘量</td><td>Opening Margin</td><td>增大後有效通道變小</td></tr>
+<tr><td>S3 網格與洞口位置</td><td>各 S3 Grid Plane → Transform／Opening</td><td>Scene 拖整面和綠色缺口</td></tr>
+<tr><td>世界更暗</td><td>各章 Content → S1S2 Atmosphere → World Brightness</td><td>降低；先確保路面仍可辨識</td></tr>
+<tr><td>霧更濃</td><td>Fog Start／Fog End</td><td>End 降低會更快融入霧色</td></tr>
+<tr><td>蝴蝶自身更亮</td><td>Emission Multiplier</td><td>增大；過高會吃掉翅膀紋理</td></tr>
+<tr><td>蝴蝶外圍光暈</td><td>Bloom Intensity／Scatter</td><td>分別調強度與擴散</td></tr>
+<tr><td>蝴蝶照亮更遠</td><td>Butterfly Light Range／Intensity</td><td>分別調半徑與強度</td></tr>
+<tr><td>越界顏色</td><td>Core → Boundary Outside View → Outside Color</td><td>目前純藍</td></tr>
+<tr><td>換場淡出快慢</td><td>Core → Production Scene Flow → Fade Seconds</td><td>小＝快；S2→S3 的關門交接不用這段淡出</td></tr>
+<tr><td>音量、換音檔</td><td>實際 Audio Source → Volume／AudioClip；Audio Mixer 群組</td><td>先分清單音源與群組音量</td></tr>
+</tbody></table></div>
+<h2 id='section-5'>4. S1/S2 網格、門洞與限縮怎麼編</h2>
+<p>開 S1S2 製作版，選 <code>World_S1S2 &gt; Content &gt; S1_VR</code> 的 <strong>Editable Boundary</strong>。</p>
+<h3 id='section-6'>移動整面網格</h3>
+<ol>
+<li>「預覽階段」選 S1 完整區域或 S2 走廊與小房間。</li>
+<li>「Scene 編輯網格」選目標面；需要時按「聚焦全部網格」。</li>
+<li>拖兩端控制柄改長度、方向；拖底部中央控制柄移動整面；上方控制柄改高度。</li>
+<li>看綠色內縮方向箭頭。方向反了，在該 Wall 改 <strong>Flip Inward</strong>。</li>
+<li>檢查轉角：各面是獨立線段，不會自動補齊相鄰接縫。保留原 wall ID／流程對應，日常調整端點即可。</li>
+</ol>
+<h3 id='section-7'>移動門洞</h3>
+<p>在「Scene 編輯門洞」選缺口，拖青色控制柄改位置、寬、高。「此門洞開啟（無網格）」表示真的留出網格缺口；關閉會恢復實心網格。不是所有門都應開這個勾選：D1～D3 本來就要擋住觀眾，不能為了看得到門而隨意打開缺口。</p>
+<p><strong>網格缺口不會切開模型。</strong> 改了門洞後，模型門、門前蝴蝶點、門後飛行點都要一起檢查。既有門位保留；D2 與圖面的位置仍由你自行對位。</p>
+<h3 id='section-8'>看觸發後縮到哪</h3>
+<p>選「已完成限縮次數」，再拖「下一次限縮預覽」0～1。綠色是這一步起點、橘色是縮完、白色是中途、青色是門洞，黃色是顯現距離參考。按「回到初始預覽」恢復編輯觀看狀態；預覽不會把位移寫回原端點。</p>
+<p>「依序限縮事件」可分別改每次 Distance，0.15 代表該面往內移 15cm。「測試頭部位置」可以拖測試點，看距離與是否顯現。</p>
+<h3 id='section-9'>目前流程為何有時不立刻縮</h3>
+<p>D1→D2→D3 依序登記。觸發後先排入限縮，等舊、新網格位置都離頭顯超過顯現距離加 0.02m 緩衝，再在隱藏狀態提交位移；觀眾一直站在網格旁會等待，避免看到牆在動。蝴蝶在觸發當下就前往下一點。</p>
+<p>D3 觸發後 D4 才出現，D1/D2 隱藏；穿過 D4 進 S2。S2 TV 網格也會排入一次隱藏限縮。正式流程由 S1S2Interaction 控制，不必開 Automatic Shrink On Approach。</p>
+<h2 id='section-10'>5. 蝴蝶與門動畫怎麼配</h2>
+<h3 id='section-11'>S1/S2</h3>
+<p>選 S1_VR 的 <strong>S1 S2 Interaction</strong>。Flight Stops 的路點可直接在 Scene 拖，允許放到邊界或門後。觀眾觸發網格即換下一個引導點，不需要穿過實心網格去碰蝴蝶。</p>
+<p>每扇門另外有 <strong>ButterflyApproach（蝴蝶到此才開門）</strong>：它是門前停等點；Flight Stop 是門打開之後的目標。移門時兩者都要看。</p>
+<div class="table-scroll"><table><thead>
+<tr><th>欄位</th><th>用途與調法</th></tr>
+</thead><tbody>
+<tr><td>Speed</td><td>S1/S2 約 0.65m/s；增大飛得快</td></tr>
+<tr><td>Maximum Lead</td><td>約 1.5m；離觀眾太遠時會等待，並非路線被邊界夾住</td></tr>
+<tr><td>Hover Amplitude／Frequency</td><td>停留時上下浮動的高度／頻率</td></tr>
+<tr><td>Butterfly Door Gate → Arrival Radius</td><td>約 0.2m；蝴蝶進入門前點這個半徑才開門</td></tr>
+<tr><td>Start Normalized Time</td><td>從動畫 0～1 的哪個位置開始，用來略過開頭等待；過高可能直接跳過動作</td></tr>
+<tr><td>Animator／Opening Clip／Opening State／Guide Index</td><td>流程接線，通常保留；改門位置不需要改它們</td></tr>
+</tbody></table></div>
+<p>S1/S2 五扇門都等蝴蝶到位才開；門聲則可以從開場播放，音效與動畫是兩個條件。D5 現在使用 S3 套件的分開開／關門動畫，已不再使用舊版約 26 秒整段動畫。</p>
+<h3 id='section-12'>S3</h3>
+<p>選 <code>World_S3 &gt; Content — S3互動與參數</code> 的 <strong>S3 Experience</strong>，Scene 會顯示 8 個 Transform 路點。</p>
+<div class="table-scroll"><table><thead>
+<tr><th>路點欄位</th><th>對應位置</th></tr>
+</thead><tbody>
+<tr><td>White Room Point</td><td>白房等待</td></tr>
+<tr><td>Hall Entry Point</td><td>出白房進粉色走廊</td></tr>
+<tr><td>Door06 Point／Door07 Point</td><td>兩端被網格擋住的門後引導</td></tr>
+<tr><td>Wall Approach Point</td><td>開始走牆前的接近位置</td></tr>
+<tr><td>Wall Rise Point</td><td>蝴蝶飛上牆的位置</td></tr>
+<tr><td>Crawl Point</td><td>原天花板洞口附近</td></tr>
+<tr><td>Tunnel Point</td><td>鑽出去後的洞穴位置</td></tr>
+</tbody></table></div>
+<p>路點放在可旋轉世界下，會一起旋轉。改路線後，要完整看一次 0&#176; 與 90&#176; 預覽，確定洞口點沒有飛入實心牆。</p>
+<h2 id='section-13'>6. 白房關門、等待與 S3 交接</h2>
+<p>S1_VR 的 <strong>S2S3 Handoff → Entry Area</strong> 是黃色關門區域；框的位置以 D5 門為座標，Z 正方向朝白房內部。只有已進 S2、D5 開完、頭顯進框，才開始關門與換場。框太靠門外會提早關；太深則觀眾進房也可能碰不到。</p>
+<p>關門後 S3 以門框座標接上，XR Rig 不重建、不移動真實追蹤位置。門框若明顯跳動，先查 D5 模型、Door Anchor 與 S3 Transition Anchor 的對位；不要靠移動 CenterEyeAnchor 補誤差。</p>
+<p>白房等待在 <strong>S3 Experience → White Room Wait Seconds</strong> 調，參考 8 秒。Video 保持空白時使用秒數。之後放入 VideoClip，流程會等影片結束再開門；需實測格式與畫面音訊，不能只用秒數測試結果推定影片也正常。不要另改 S3Sequence 的 Preview Seconds，正式控制器會覆寫它。</p>
+<h2 id='section-14'>7. S3 房間旋轉與蹲洞</h2>
+<h3 id='section-15'>不用 Play 就能看轉完的位置</h3>
+<p>S3 Experience 的「Scene 旋轉預覽」0～1 對應 0～90&#176;，也能按「原始房間」「90&#176; 與洞口」。預覽保持時可選別的網格或路點編輯；儲存、進 Play、重新編譯前會自動還原房間姿勢，避免把 90&#176; 存成開場狀態。</p>
+<h3 id='section-16'>旋轉參數</h3>
+<div class="table-scroll"><table><thead>
+<tr><th>欄位</th><th>參考值</th><th>改動後的感覺</th></tr>
+</thead><tbody>
+<tr><td>Wall Approach Distance</td><td>0.65m</td><td>啟動位置到指定牆的距離；仍需蝴蝶到上牆點及 Z 方向對位</td></tr>
+<tr><td>Rotation Walk Distance</td><td>0.9m</td><td>觀眾沿指定方向走這段距離轉滿 90&#176;；越大越平緩</td></tr>
+<tr><td>Movement Dead Zone</td><td>0.02m</td><td>過小會吃到微小晃動；過大會感覺走一段才開始轉</td></tr>
+<tr><td>Climb Wall X</td><td>0.35m</td><td>原模型本地座標的走牆平面，模型結構變動才需要改</td></tr>
+<tr><td>Floor Height</td><td>0.055m</td><td>原模型地面高度，亦參與頭高與轉牆計算</td></tr>
+<tr><td>Minimum Floor Lift</td><td>0.25m</td><td>虛擬地面補償下限</td></tr>
+<tr><td>Rotated Room Height</td><td>1.4m</td><td>原走廊寬變成轉後淨高；模型尺寸變了才一起校正</td></tr>
+<tr><td>Head Clearance</td><td>0.12m</td><td>依觀眾頭高保留的補償空間</td></tr>
+</tbody></table></div>
+<p>目前是 <strong>S3 轉牆 90&#176;</strong> 的流程，按房間本地指定方向的前進量計算；不是「任何面向往前走都會轉」。兩端門都嘗試、蝴蝶到位、觀眾進啟動範圍後才開始。停住、純蹲下、側向走不增加進度；後退保持已完成角度。</p>
+<p>原走廊寬只有 1.4m，轉完會變成低淨高，因此有虛擬房間位置補償；模型本身維持比例，頭顯追蹤不旋轉。改以上參數後，需要不同身高的實際頭顯走測。舊 U 字模型「每米約 8.9&#176;」的需求不是這個控制器的設定。</p>
+<h3 id='section-17'>洞口與蹲下判定</h3>
+<p><strong>Crouch Head Height = 1.1m</strong> 代表頭顯相對原實體地面的高度需低於約 1.1m；不是角色身高或虛擬房間地板高度。增加較容易通過，降低需蹲更低。Opening Margin 參考 0.1m，數值增加會縮小有效通行範圍。</p>
+<p>通過需要從天花板網格的內側穿到外側、頭顯在有效開口內、並符合蹲下高度。站著探頭、從實心牆旁出去仍會全藍。通過後進入 TunnelEntered，後方時鐘關閉、洞穴動畫開始，目前留在 S3，不自動進入尚未接好的 S4。</p>
+<h2 id='section-18'>8. S3 網格與洞口怎麼編</h2>
+<p>在 <code>可旋轉世界（只轉模型） &gt; S3 可編輯網格</code> 下選目標 <strong>S3 Grid Plane</strong>。</p>
+<ol>
+<li>用 W 移動、E 旋轉整面，Scene 控制柄調大小。網格位於自身局部 XY 平面，Z 正方向是內側判定。</li>
+<li>Size 改整面範圍；Reveal Distance 參考 0.3m；Spacing 參考 0.2m；Line Width 參考 0.008m。</li>
+<li>有洞的平面開 Has Opening，綠色控制柄調 Opening Center／Opening Size。</li>
+<li>前後門、兩側牆、原地板、原天花板共六面都參與房間越界；不要把平面轉反或留接縫。</li>
+<li>網格和蝴蝶都應留在可旋轉世界下；Core 的實體追蹤 Rig 不放進去。</li>
+</ol>
+<p>素材原天花板洞口約 X 1.2m、Z 1m，轉完約 <strong>1m 寬、1.2m 高</strong>。修改網格洞口不會擴大模型的實際洞口；要一起修改模型才會一致。Scene 的藍色 5&#215;6m 框只是實體範圍參考，不會替你自動對位場地。</p>
+<h2 id='section-19'>9. 暗場、霧、蝴蝶亮度與輪廓</h2>
+<p>S1S2 和 S3 各自選 Content 的 <strong>S1S2 Atmosphere</strong>。雖然元件名字有 S1S2，S3 也使用它；各章數值可以不同。</p>
+<div class="table-scroll"><table><thead>
+<tr><th>欄位</th><th>參考值</th><th>用途</th></tr>
+</thead><tbody>
+<tr><td>World Brightness</td><td>S1S2 0.3／S3 0.7</td><td>世界底光，先調這項</td></tr>
+<tr><td>Ambient Tint</td><td>依章節</td><td>環境底光顏色</td></tr>
+<tr><td>Fog Enabled</td><td>開</td><td>距離霧開關</td></tr>
+<tr><td>Fog Start／Fog End</td><td>2／10m</td><td>遠處逐步融入 Fog Color；縮短 End 更濃</td></tr>
+<tr><td>Fog Color</td><td>深藍灰</td><td>太亮會把暗場洗灰</td></tr>
+<tr><td>Emission Multiplier</td><td>0.3</td><td>蝴蝶自身發光；過高會吃掉紋理</td></tr>
+<tr><td>Emission Tint</td><td>淡青藍</td><td>蝴蝶發光色</td></tr>
+<tr><td>Butterfly Light Intensity／Range</td><td>1.3／1.8m</td><td>蝴蝶對環境的照明強度／半徑</td></tr>
+<tr><td>Portal Light Strength</td><td>2.5</td><td>自訂門洞材質的蝴蝶局部照明倍率</td></tr>
+<tr><td>Bloom Intensity／Threshold／Scatter</td><td>0.35／0.8／0.6</td><td>光暈強度、開始泛光的門檻、擴散程度</td></tr>
+</tbody></table></div>
+<p>建議依序調底光 → 蝴蝶本體 → 照地面的燈 → 霧 → Bloom。不要只拉高 Bloom，否則輪廓容易糊掉。霧是距離霧，並非體積光束。蝴蝶燈沒有陰影遮擋，薄牆另一側可能也被照亮。</p>
+<p>Scene 與 Game 明暗不同時，先查 Scene 的 Effects／Fog／Post Processing 預覽；只有 Game 沒光暈時再查相機 Post Processing、Volume Layer 與 Bloom 開關。正式效果仍以頭顯為準。日常從 Atmosphere 調，不必直接改它產生的臨時 Volume Profile。</p>
+<h3 id='section-20'>為什麼這次蝴蝶輪廓修好了</h3>
+<p>舊發光材質的 Base Map、Emission Map 空白，翅膀成為整片白色幾何形狀。現在使用 <code>Assets/Production/Materials/Butterfly/ButterflyTexturedGlow0～3.mat</code>，補回 ImportTest 使用的圖集、Alpha Clipping（Threshold 0.4）、雙面顯示，Emission Map 也使用同一張翅膀圖。既有飛行動畫、路線和點光源保留。</p>
+<p>若要自己換外觀：點蝴蝶 Renderer 的材質，確認 Base Map、Emission Map 都有圖，Alpha Clipping 開啟，Render Face 為 Both。Threshold 越高裁得越多；先微調並看兩面。共用材質的改動會同時影響 S1S2 與 S3；若只要改一章，先複製材質，再只指定給該章 Renderer。</p>
+<figure><img src='images/S3-Butterfly-Repaired.png' alt='S3 蝴蝶修復後的 Editor 相機示意' /><figcaption>S3 蝴蝶修復後的 Editor 相機示意</figcaption></figure>
+<h2 id='section-21'>10. 聲音、空間音訊與頭顯輸出</h2>
+<div class="table-scroll"><table><thead>
+<tr><th>聲音</th><th>目前控制方式</th><th>想改時找哪裡</th></tr>
+</thead><tbody>
+<tr><td>蝴蝶</td><td>有移動時播放、停留時淡出暫停，音源跟隨蝴蝶</td><td>S1S2 Audio 的 Butterfly Source；S3 Experience 的 Butterfly Source</td></tr>
+<tr><td>網格觸發</td><td>每面由隱藏變顯示時 PlayOneShot；持續顯示不每幀重播</td><td>Boundary Source → Sound／Boundry 的 Audio Source</td></tr>
+<tr><td>D1、D3 門聲</td><td>場景啟用即開始；動畫仍等蝴蝶到位</td><td>實際門的 Audio Source，Play On Awake／Loop／Volume</td></tr>
+</tbody></table></div>
+<p>網格聲可在離開再靠近時重播；短時間觸發多面會重疊。Boundary 音源通常保持 <strong>Play On Awake 關、Loop 關</strong>。D3 不再等待 D2 才播；舊音訊文件的該段已過時。</p>
+<p>Audio Source 裡的常用調整：</p>
+<div class="table-scroll"><table><thead>
+<tr><th>欄位</th><th>可以做什麼</th></tr>
+</thead><tbody>
+<tr><td>AudioClip／Volume／Mute</td><td>換聲音、調單音源音量、暫時靜音</td></tr>
+<tr><td>Output</td><td>指到 Audio Mixer 群組，整組控制音量；不是耳機裝置選擇</td></tr>
+<tr><td>Spatial Blend</td><td>0 偏固定背景、1 為 3D 定位聲；移動蝴蝶通常使用 3D</td></tr>
+<tr><td>Spatialize</td><td>啟用已設定的空間化插件；要搭配專案 spatializer 與 Meta 元件</td></tr>
+<tr><td>Min／Max Distance、Volume Rolloff</td><td>調近距離範圍與遠處衰減；是否完全靜音要看曲線與插件設定</td></tr>
+<tr><td>Pitch</td><td>改播放速度與音高；不是單純調響度</td></tr>
+<tr><td>Doppler Level</td><td>移動時的音高變化；蝴蝶若有不想要的變調可降低</td></tr>
+<tr><td>Spread</td><td>擴散聲像，對單／雙聲道與插件的效果不同</td></tr>
+</tbody></table></div>
+<p>Meta Spatial Audio 的進階欄位依目前 Building Block 元件而定；先用近／遠、左／右、轉頭測定位，再調衰減。加了空間化並不代表會自動有牆體遮擋或房間混響，需另外的聲學配置。</p>
+<h3 id='section-22'>Editor 聲音從電腦出來</h3>
+<p>先停止 Play。Windows 設定 → 系統 → 音效 → 音量混音程式 → Unity／WalkingBoundaryTest → 輸出，選 Oculus Virtual Audio Device。Quest Link 的「在 VR 中聆聽電腦音訊」也要開。若 Unity 留著舊連線，儲存後重開 Editor。<strong>Audio Mixer 不決定實體輸出裝置。</strong> 正式 Quest 獨立 APK 在頭顯上執行，使用頭顯音訊。</p>
+<h2 id='section-23'>11. 越界全藍與換場</h2>
+<p>Core 的 Experience Flow 上 <strong>Boundary Outside View</strong>：Solid Color Outside 為開關、Outside Color 為全畫面顏色，Crossing Tolerance 參考 0.005m。它是越過實心邊界後的畫面處理；Reveal Distance 是靠近時顯示網格，兩者不同。</p>
+<p>S3 的邊界會跟著房間轉；合法蹲下穿洞例外，站著穿洞或從洞旁出去仍全藍。白房範圍在 White Room Bounds；若大改白房位置尺寸，這裡也要校正。這些網格不是物理屏障，展場仍要對位真實安全範圍。</p>
+<p>換場選 <strong>Production Scene Flow</strong>：Preload Next 保持開可預載下一章；Fade Seconds 參考 0.25 秒，普通切章節使用淡出入。S2→S3 用關門遮擋定位交接。Inspector 可看目前章節、下一場是否已預載、換場中與上次耗時；耗時是這台電腦的數字，不代表 Quest 也一樣。</p>
+<p>目前 S5 可手動切換查看大樓模型；S4 詳細找門限縮、S5 詳細互動與最後 Passthrough 結尾尚未接完。不要用舊 World_PinkRoom 當新 S3 修改。新增內容 Scene 後還要放入 Build Profiles／Scene List 並接章節資料。</p>
+<h2 id='section-24'>12. 常見問題與排查順序</h2>
+<div class="table-scroll"><table><thead>
+<tr><th>現象</th><th>先檢查</th></tr>
+</thead><tbody>
+<tr><td>Scene 看不到網格／控制柄</td><td>Gizmos、是否選對 Editable Boundary 或 S3 Grid Plane、預覽階段、Inspector 是否鎖定</td></tr>
+<tr><td>Play 後看起來不是剛剛編的 S3</td><td>Core 固定從 S1 起跑；用章節按鈕切 S3</td></tr>
+<tr><td>蝴蝶不繼續飛</td><td>Maximum Lead、門是否開完、是否等下一面網格觸發、是否走到啟動範圍</td></tr>
+<tr><td>蝴蝶移到門後，門不開</td><td>ButterflyApproach 與 Arrival Radius；不要只移 Flight Stop</td></tr>
+<tr><td>網格觸發了但沒縮</td><td>隱藏提交等待，離開舊、新網格的顯現範圍再看</td></tr>
+<tr><td>房間旋轉不開始</td><td>兩端門都嘗試、蝴蝶到 Wall Rise Point、靠牆與 Z 範圍；看 S3 Inspector 的階段</td></tr>
+<tr><td>房間轉反／人還在內側卻全藍</td><td>網格的局部 Z 方向、Flip Inward、平面對位與原點；勿移動頭顯追蹤來補</td></tr>
+<tr><td>明明蹲了仍無法出洞</td><td>Inspector 頭高／Is Crouching、Crouch Head Height、Opening Margin、模型洞與網格洞是否一致</td></tr>
+<tr><td>蝴蝶又變白塊／方片</td><td>材質 Base Map／Emission Map、Alpha Clipping、Emission Multiplier、Bloom</td></tr>
+<tr><td>改完停止 Play 全沒了</td><td>Play 試調未永久保存；停止後重填並儲存對應 Scene</td></tr>
+<tr><td>Android SDK not Found 又出現</td><td>是否由 E 槽完整的 Unity 6000.3.15f1 開啟；見 AndroidSDKHubRepair-20261228.md</td></tr>
+</tbody></table></div>
+<p>無頭顯的 Editor 模擬支援方向鍵移動、Q/E 轉向，固定約 1.6m 眼高，<strong>沒有鍵盤蹲下操作</strong>。可以測換場和流程，不能用它確認實際蹲洞與舒適度。</p>
+<h2 id='section-25'>13. 每次大改後怎麼驗收</h2>
+<ol>
+<li>從 S1 開始，三邊網格是完整面，接近約 0.3m 出現；待離開後確認該面隱藏縮一次。</li>
+<li>蝴蝶走正確路線；各門等到它到門前才播動畫，門聲開場即播。</li>
+<li>D3 觸發後 D4 出現、D1/D2 消失，穿 D4 進 S2。</li>
+<li>S2 走廊網格對模型內側，TV 網格能觸發；D5 開後進白房，指定區域能關門。</li>
+<li>白房等設定秒數再開，開後是 S3，門框與視角交接對得上。</li>
+<li>兩端門都被網格擋住，觸發後蝴蝶換目標，上牆引導到位。</li>
+<li>走動才旋轉；停止／蹲下不自行轉；到 90&#176; 時洞口在前方。</li>
+<li>站著越界全藍，返回恢復；蹲下只從合法洞口可通過，洞旁仍擋住。</li>
+<li>蝴蝶聲跟位置、移動時才有，網格音不會每幀重播；頭顯左右定位正常。</li>
+<li>停止後確認場景已儲存，Console 沒有新的紅色錯誤；再以 Quest 獨立 APK 看載入、幀率與記憶體。</li>
+</ol>
+<p>這版已有 Editor 互動／越界 41 項、五門動畫 30 項檢查通過，也檢查過材質與相機畫面；尚未完成 Quest 獨立 APK 的現場行走、蹲行與效能驗收。</p>
+<h2 id='section-26'>14. 這一版備份與取回方式</h2>
+<p>程式與場景快照：<code>6fea1b78dbd737569b10d09d6aebcd0ceeaa24d4</code>。</p>
+<p>GitHub 備份分支：<a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/s3-butterfly-20261228-113231">backup/s3-butterfly-20261228-113231</a>。此分支也會收錄本手冊的後續文件提交；上述 commit 固定指向開始寫手冊前的場景版本。GitHub 的 main 未更新，備份位於這個獨立分支。目前本機也在此分支繼續工作。</p>
+<p>想確認備份，可在 GitHub 點檔案與 commit 記錄。要取回比較，建議先在另一個資料夾下載／clone 這個分支，用 Unity Hub 加入副本專案；保留 Git LFS 完整檔案，不只下載到指標文字。先保存手上未提交修改，不要用 reset --hard 去覆蓋正在製作的專案。</p>
+<p>整機重灌後，專案備份包含 Assets、Packages、ProjectSettings、Docs；Unity Editor、Android 模組、Meta Quest Link 與 Windows 音訊路由要另行安裝／設定，Library 可由 Unity 重新產生。</p>
+<h2 id='section-27'>15. 延伸說明</h2>
+<ul>
+<li><a href="S3Interaction.md">S3 完整互動與欄位</a></li>
+<li><a href="S1S2Interaction.md">S1/S2 互動</a></li>
+<li><a href="S1S2LightingAndFog.md">暗場、薄霧與蝴蝶燈光</a></li>
+<li><a href="BoundaryAndDoorAudio.md">網格與門聲</a></li>
+<li><a href="SpatialAudioNotes.md">空間音訊筆記</a></li>
+<li><a href="AndroidSDKHubRepair-20261228.md">Android SDK 與 Unity Hub 修復</a></li>
+</ul>
+<p>遇到舊文件與本手冊衝突，以本手冊及最新 S3Interaction.md 為準；舊文件保留當時的製作與驗證紀錄。</p>
+</main></body></html>
