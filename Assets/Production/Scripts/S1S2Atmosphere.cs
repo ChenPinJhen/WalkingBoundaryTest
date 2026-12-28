@@ -63,7 +63,25 @@ namespace WalkingExperience.Production
         public DoorLight[] doorLights = new DoorLight[0];
         public const int LightsPerDoor=4;
         readonly Vector4[] positions=new Vector4[20], colors=new Vector4[20], groups=new Vector4[5], leaks=new Vector4[5];
-        void ApplyDoors()
+        // Use the destination room's lighting even before its chapter begins.
+        // Overrides are confined to the entrance renderers, leaving S2 unchanged.
+        internal void WhiteRoomLighting(MaterialPropertyBlock block,Vector3 guide)
+        {
+            int count=PackDoors();
+            block.SetVectorArray("_DoorLightPos",positions);
+            block.SetVectorArray("_DoorLightTint",colors);
+            block.SetVectorArray("_DoorGroups",groups);
+            block.SetVectorArray("_DoorLeaks",leaks);
+            block.SetInt("_DoorLightCount",count);
+            block.SetVector("_S1Ambient",ambientTint.linear*worldBrightness);
+            block.SetFloat("_S1GridBrightness",modelGridBrightness);
+            block.SetVector("_S1LightShape",new Vector4(butterflyFalloffPower,butterflyLightWrap,0,0));
+            block.SetVector("_S1FogColor",fogColor.linear);
+            block.SetVector("_S1Fog",new Vector4(fogStart,Mathf.Max(.1f,fogEnd-fogStart),fogEnabled?1:0,0));
+            block.SetVector("_S1Butterfly",new Vector4(guide.x,guide.y,guide.z,butterflyLightRange));
+            block.SetVector("_S1ButterflyColor",butterflyLightColor.linear*(butterflyLightIntensity*portalLightStrength));
+        }
+        int PackDoors()
         {
             // Pack enabled lights contiguously. Portal surfaces only sample their own group.
             int count=0;
@@ -87,6 +105,11 @@ namespace WalkingExperience.Production
                 groups[group]=new Vector4(first,count,0,0);
                 leaks[group]=leak;
             }
+            return count;
+        }
+        void ApplyDoors()
+        {
+            int count=PackDoors();
             Shader.SetGlobalVectorArray("_DoorLightPos",positions);
             Shader.SetGlobalVectorArray("_DoorLightTint",colors);
             Shader.SetGlobalVectorArray("_DoorGroups",groups);

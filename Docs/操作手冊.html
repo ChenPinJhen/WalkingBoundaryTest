@@ -151,7 +151,10 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </tbody></table></div>
 <p>路點放在可旋轉世界下，會一起旋轉。改路線後，要完整看一次 0&#176; 與 90&#176; 預覽，確定洞口點沒有飛入實心牆。</p>
 <h2 id='section-17'>6. 白房關門、等待與 S3 交接</h2>
-<p>S1_VR 的 <strong>S2S3 Handoff → Entry Area</strong> 是黃色關門區域；框的位置以 D5 門為座標，Z 正方向朝白房內部。只有已進 S2、D5 開完、頭顯進框，且符合下列深度與停留條件，才開始關門與換場。</p>
+<p><strong>白房與電視請在 World_S3 編輯。</strong> 進入 S2 走廊時，程式會將預載的 S3 依 D5 對位，提前顯示 S3_VR 下的 WhiteRoom、TV 和 Door05，並隱藏 S2 的舊白房。D5 一開就看得到電視，關門後沿用同一組物件。編輯模式單獨看 World_S1S2 仍會看到原本的白房。</p>
+<p>想改電視位置，請在停止 Play 後開啟 World_S3，選 S3_VR → TV 移動整組。白房光線使用 World_S3 的 S1S2 Atmosphere → Door Lights → D5。S2 的 D5 動畫仍控制進門和退回。門完全關上才卸載 S2，開始 S3 的影片或等待倒數。</p>
+<p><a href="images/Room-Door.png">從走廊看進白房</a>　<a href="images/Room-Enter.png">剛進門</a>　<a href="images/Room-Closed.png">關門後</a></p>
+<p>S1_VR 的 <strong>S2S3 Handoff → Entry Area</strong> 是黃色關門區域；框的位置以 D5 門為座標，Z 正方向朝白房內部。只有已進 S2、D5 開完、頭顯進框，且符合下列深度與停留條件，才開始關門。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>目前參考值</th><th>怎麼調</th></tr>
 </thead><tbody>
@@ -286,7 +289,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <h2 id='section-29'>11. 越界全藍與換場</h2>
 <p>Core 的 Experience Flow 上 <strong>Boundary Outside View</strong>：Solid Color Outside 為開關、Outside Color 為全畫面顏色，Crossing Tolerance 參考 0.005m。它是越過實心邊界後的畫面處理；Reveal Distance 是靠近時顯示網格，兩者不同。</p>
 <p>S3 的邊界會跟著房間轉；合法蹲下穿洞例外，站著穿洞或從洞旁出去仍全藍。白房範圍在 White Room Bounds；若大改白房位置尺寸，這裡也要校正。這些網格不是物理屏障，展場仍要對位真實安全範圍。</p>
-<p>換場選 <strong>Production Scene Flow</strong>：Preload Next 保持開可預載下一章；Fade Seconds 參考 0.25 秒，普通切章節使用淡出入。S2→S3 用關門遮擋定位交接。Inspector 可看目前章節、下一場是否已預載、換場中與上次耗時；耗時是這台電腦的數字，不代表 Quest 也一樣。</p>
+<p>換場選 <strong>Production Scene Flow</strong>：Preload Next 保持開可預載下一章；Fade Seconds 參考 0.25 秒，普通切章節使用淡出入。S2→S3 提前顯示 S3 白房，關門後結束 S2 互動。Inspector 可看目前章節、下一場是否已預載、換場中與上次耗時；耗時是這台電腦的數字，不代表 Quest 也一樣。</p>
 <p>目前 S5 可手動切換查看大樓模型；S4 詳細找門限縮、S5 詳細互動與最後 Passthrough 結尾尚未接完。不要用舊 World_PinkRoom 當新 S3 修改。新增內容 Scene 後還要放入 Build Profiles／Scene List 並接章節資料。</p>
 <h2 id='section-30'>12. 常見問題與排查順序</h2>
 <div class="table-scroll"><table><thead>

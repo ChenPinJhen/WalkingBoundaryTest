@@ -113,6 +113,13 @@ namespace WalkingExperience.Production
             LastTransitionSeconds = Time.realtimeSinceStartup - started; Busy = false;
             if (preloadNext && index + 1 < chapters.Length) StartCoroutine(Preload(index + 1));
         }
+        internal ProductionStage EntranceStage(int index)
+        {
+            if(Busy||index!=CurrentIndex+1||index>=chapters.Length)return null;
+            if(loaded.TryGetValue(index,out var next))return next;
+            if(!loading && LastError==null)StartCoroutine(Load(index));
+            return null;
+        }
         IEnumerator Preload(int index)
         {
             yield return null;

@@ -5,7 +5,7 @@
 ## 已接上的流程
 
 1. 蝴蝶到 5 號門前，門打開。頭顯進入白房黃色區域、深入門後至少 1.2m 並連續停留 0.6 秒才關門；關門中退回門後 0.9m 內會重開。S2S3 Handoff 的深度與時間可調，以頭顯位置預留身體空間。
-2. 門完全關上後，預載 S3 依門框座標對齊交接，頭顯 Rig 保持原位置與朝向。
+2. 進入 S2 走廊就對齊並顯示預載 S3 的 WhiteRoom、TV 和 Door05。門完全關上後啟動 S3 倒數並卸載 S2，頭顯 Rig 保持原位置與朝向。
 3. 白房預設等待 **8 秒**再開門，門外為粉色時鐘走廊。之後在 Video 欄位放入影片，會以影片結束取代等待秒數開門。
 4. 蝴蝶引導 06、07 號門。靠近網格就記錄嘗試、換下一個目標。門把／貓眼動畫保留，兩端無法通行。
 5. 兩邊都嘗試後，蝴蝶移到走牆起點，再飛上牆。觀眾靠近起點後，以前進距離控制房間旋轉 0～90°。
@@ -71,7 +71,7 @@ Core 的 **Boundary Outside View** 可調 `Solid Color Outside`、`Outside Color
 
 新增 `World_S3`；原 `World_PinkRoom` 保留。新增 S3Experience、S3GridPlane、S2S3Handoff、BoundaryOutsideView 及對應 Inspector。
 
-ProductionSceneFlow／ProductionStage 增加關門期間的門框定位交接。套件 S3Sequence 增加 BeginFromClosed，原 BeginSequence 仍保留。S2 舊 D5 整段 CloseWaitOpen 改由夥伴兩段 Door05 動畫接手，原房間外殼與門洞遮罩保留。
+ProductionSceneFlow／ProductionStage 增加關門期間的門框定位交接。套件 S3Sequence 增加 BeginFromClosed，原 BeginSequence 仍保留。S2 舊 D5 整段 CloseWaitOpen 改由夥伴兩段 Door05 動畫接手，舊白房在走廊期間隱藏，沿用 S3 實際的房間與電視。
 
 - 完整互動／越界：**41 項通過**。
 - 原五扇門動畫：**30 項通過**。

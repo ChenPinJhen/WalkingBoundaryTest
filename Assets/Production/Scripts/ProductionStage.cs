@@ -40,13 +40,17 @@ namespace WalkingExperience.Production
         }
         public void ShowAtDoor(Vector3 position,Quaternion rotation)
         {
+            AlignDoor(position,rotation);
+            Activate();
+        }
+        internal void AlignDoor(Vector3 position,Quaternion rotation)
+        {
             var anchor=transitionAnchor?transitionAnchor:entry;
             if(anchor)
             {
                 float angle=Vector3.SignedAngle(Vector3.ProjectOnPlane(anchor.forward,Vector3.up),Vector3.ProjectOnPlane(rotation*Vector3.forward,Vector3.up),Vector3.up);
                 transform.RotateAround(anchor.position,Vector3.up,angle);transform.position+=position-anchor.position;
             }
-            Activate();
         }
         void Activate()
         {

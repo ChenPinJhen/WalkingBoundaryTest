@@ -58,7 +58,22 @@ namespace WalkingExperience.Production
             while(flow&&flow.Busy)yield return null;
             if(flow&&!flow.GoToClosedDoorStage(nextChapterIndex,doorAnchor,interaction.butterfly))Started=false;
         }
-        void OnDisable(){StopAllCoroutines();}
+        S3WhiteRoomEntrance entrance;
+        public bool ShowingS3Room => entrance!=null;
+        void LateUpdate()
+        {
+            if(!interaction || !interaction.InCorridor || !doorAnchor)return;
+            if(entrance!=null){entrance.Sync();return;}
+            if(!flow)flow=Object.FindFirstObjectByType<ProductionSceneFlow>();
+            var next=flow?flow.EntranceStage(nextChapterIndex):null;
+            if(next)entrance=new S3WhiteRoomEntrance(next,this);
+        }
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            if(Application.isPlaying)entrance?.Release();
+            entrance=null;
+        }
         void OnDrawGizmosSelected()
         {
             if(!doorAnchor)return;Gizmos.matrix=doorAnchor.localToWorldMatrix;Gizmos.color=Color.yellow;
