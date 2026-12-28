@@ -119,6 +119,38 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &30372632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 30372633}
+  m_Layer: 0
+  m_Name: "\u9580\u8072\uFF08\u4E0D\u96A8\u9580\u6A21\u578B\u96B1\u85CF\uFF09"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &30372633
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30372632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 527596210}
+  m_Father: {fileID: 534130504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &31634371 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 428225088089739768, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
@@ -546,6 +578,7 @@ GameObject:
   - component: {fileID: 527596213}
   - component: {fileID: 527596212}
   - component: {fileID: 527596211}
+  - component: {fileID: 527596215}
   m_Layer: 0
   m_Name: D4Sound
   m_TagString: Untagged
@@ -561,12 +594,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 527596209}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -1.55, y: 0.043, z: -1.564}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 676747727}
+  m_Father: {fileID: 30372633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &527596211
 MonoBehaviour:
@@ -614,7 +647,7 @@ AudioSource:
   m_GameObject: {fileID: 527596209}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 5392374466561043124, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
+  OutputAudioMixerGroup: {fileID: -7046520805484379342, guid: 9786500ee35429443b270f7f3b2c1d7a, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: d940865efdedd2643b20399ac56296ee, type: 3}
   m_PlayOnAwake: 1
@@ -622,7 +655,7 @@ AudioSource:
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 1
+  Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
@@ -720,6 +753,21 @@ MonoBehaviour:
   installationRoutineCheckpoint:
     _installationRoutineId: 
     _installationVariants: []
+--- !u!114 &527596215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527596209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7838038d26737484398c8187890c7504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.DoorSoundAnchor
+  door: {fileID: 676747727}
+  localOffset: {x: 0, y: 0, z: 0}
+  localEulerAngles: {x: -0, y: 0, z: 0}
 --- !u!1001 &534130503
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2135,6 +2183,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8147653734868892917, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 30372633}
     - targetCorrespondingSourceObject: {fileID: 3519643000784620157, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1697878173}
@@ -2156,9 +2207,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 356110200879336353, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 859111771}
-    - targetCorrespondingSourceObject: {fileID: 356110200879336353, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 527596210}
     - targetCorrespondingSourceObject: {fileID: 1742381603142772796, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 316665389}
@@ -2888,7 +2936,7 @@ Transform:
   m_GameObject: {fileID: 945165000}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -2.35}
+  m_LocalPosition: {x: -2.36, y: 0, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3929,7 +3977,7 @@ GameObject:
   - component: {fileID: 2131954835}
   - component: {fileID: 2131954834}
   m_Layer: 0
-  m_Name: Background
+  m_Name: S1Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
