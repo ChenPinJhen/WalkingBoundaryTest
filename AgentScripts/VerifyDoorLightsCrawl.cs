@@ -18,7 +18,7 @@ public static class VerifyDoorLightsCrawl
     {
         checks=0;var flow=UnityEngine.Object.FindFirstObjectByType<ProductionSceneFlow>();await Until(()=>flow.CurrentIndex==0&&!flow.Busy&&flow.ReadyNextIndex==1,"Initial stage");
         var a=flow.ActiveStage.GetComponentInChildren<S1S2Atmosphere>();
-        Check(a.doorLights.Length==5&&a.doorLights.All(d=>d.anchor&&d.intensity>0&&d.range>0)&&a.doorLights.Select(d=>d.slot).Distinct().Count()==5,"door configuration");
+        Check(a.doorLights.GroupBy(d=>d.slot).All(g=>g.Count()<=4)&&a.doorLights.All(d=>d.anchor&&d.intensity>0&&d.range>0)&&a.doorLights.Select(d=>d.slot).Distinct().Count()==5,"door configuration");
         Check(a.worldBrightness<.02f&&a.mainLight.intensity==0,"Dark environment/main light not applied");
         Check(a.fogStart==1.2f&&a.fogEnd==4.5f&&RenderSettings.fog,"Near-black distance fog not applied");
         Check(a.butterflyLight.isActiveAndEnabled&&a.butterflyLight.intensity>1,"Butterfly light disabled");
@@ -46,9 +46,12 @@ public static class VerifyDoorLightsCrawl
                 Check(Mathf.Abs(Quaternion.Angle(s.worldRoot.localRotation,Quaternion.identity)-90f)<.01f,"World not rotated 90 degrees");
                 foreach(var g in s.GetComponentsInChildren<S3GridPlane>(true))Check(g.transform.IsChildOf(s.worldRoot),"Grid does not rotate with room: "+g.name);
                 var lights=flow.ActiveStage.GetComponentInChildren<S1S2Atmosphere>().doorLights;
-                Check(lights.Length==3,"S3 lights");
+                Check(lights.Select(d=>d.slot).Distinct().Count()==3,"S3 lights");
                 foreach(var d in lights){
-                  var pos=(Vector3)Shader.GetGlobalVectorArray("_DoorPos")[d.slot-5];
+                  if(d.disabled||d.intensity<=0)continue;
+                  int first=(int)Shader.GetGlobalVectorArray("_DoorGroups")[d.slot-5].x;
+                  int offset=lights.TakeWhile(x=>x!=d).Count(x=>x.slot==d.slot&&!x.disabled&&x.intensity>0);
+                  var pos=(Vector3)Shader.GetGlobalVectorArray("_DoorLightPos")[first+offset];
                   Check(Vector3.Distance(pos,d.anchor.TransformPoint(d.localOffset))<.002f,"light does not follow rotation "+d.name);
                 }
                 var hole=s.ceilingGrid;Check(Vector3.Dot(hole.transform.forward,s.transform.up)<.01f,"Ceiling grid did not become vertical");
@@ -74,5 +77,3 @@ public static class VerifyDoorLightsCrawl
         }finally{if(keyboard!=null)InputSystem.RemoveDevice(keyboard);if(originalKeyboard!=null)originalKeyboard.MakeCurrent();}
     }
 }
-
-

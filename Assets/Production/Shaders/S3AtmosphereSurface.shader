@@ -16,13 +16,7 @@ SubShader {
  #pragma fragment frag
  #pragma multi_compile_instancing
  #include "UnityCG.cginc"
-float4 _DoorPos[5],_DoorTint[5];
-float3 doorLight(float3 w,int index){
- float3 v=w-_DoorPos[index].xyz;
- float r=_DoorPos[index].w;
- float a=saturate(1-dot(v,v)/max(.01,r*r));
- return _DoorTint[index].rgb*(a*a*a);
-}
+#include "DoorLights.cginc"
 float4x4 _Frame6,_Frame7;
 float3 doorLeak(float3 p,int k){
  // Restrict emission to the thin slab occupied by the door shell.
@@ -33,7 +27,7 @@ float3 doorLeak(float3 p,int k){
  float rim=1-smoothstep(.002,.005+aa,edge);
  float spot=1-smoothstep(.009,.015+aa,lens);
  float halo=.12*saturate(1-edge*22)+.25*saturate(1-lens*18);
- return _DoorTint[k].rgb*_DoorTint[k].a*(rim+spot*1.7+halo)*step(abs(p.z),.065);
+ return _DoorLeaks[k].rgb*(rim+spot*1.7+halo)*step(abs(p.z),.065);
 }
  struct app {float4 vertex:POSITION; float3 normal:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
  struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 n:TEXCOORD1;float3 p:TEXCOORD2;float3 w:TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO};
@@ -64,7 +58,7 @@ float3 doorLeak(float3 p,int k){
   float wrap=saturate(_S1LightShape.y);float diffuse=wrap+(1-wrap)*saturate(dot(n,toLight/max(.001,d)));
   result*=_Mode==1?max(_S1Ambient.rgb,_S1GridBrightness.xxx):_S1Ambient.rgb;
   result+=albedo*_S1ButterflyColor.rgb*falloff*diffuse*(_Mode==2?.15:.35);
-  result+=albedo*(doorLight(i.w,0)+doorLight(i.w,1)+doorLight(i.w,2))*.22;
+  result+=albedo*doorLights(i.w,-1)*.22;
   result+=doorLeak(mul(_Frame6,float4(i.w,1)).xyz,1)+doorLeak(mul(_Frame7,float4(i.w,1)).xyz,2);
   float fog=saturate((length(_WorldSpaceCameraPos-i.w)-_S1Fog.x)/max(.1,_S1Fog.y))*_S1Fog.z;
   result=lerp(result,_S1FogColor.rgb,fog);

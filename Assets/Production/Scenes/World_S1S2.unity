@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 1.2
   m_LinearFogEnd: 8.43
-  m_AmbientSkyColor: {r: 0.083647065, g: 0.040235296, b: 0.058795307, a: 0.135}
+  m_AmbientSkyColor: {r: 0.047275472, g: 0.029168075, b: 0.043814644, a: 0.048}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 0.47
@@ -531,9 +531,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8beacab553939bf42b194f9d8d43103f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Atmosphere
-  worldBrightness: 0.135
-  ambientTint: {r: 0.61960787, g: 0.29803923, b: 0.43552077, a: 1}
-  backgroundBrightness: 0.074
+  worldBrightness: 0.048
+  ambientTint: {r: 0.98490566, g: 0.6076682, b: 0.9128051, a: 1}
+  backgroundBrightness: 0.13
   modelGridBrightness: 0.057
   mainLightIntensity: 0
   fogEnabled: 0
@@ -570,52 +570,114 @@ MonoBehaviour:
   doorLights:
   - name: "D1 \u9580\u5F8C\u5149"
     slot: 0
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 352607300}
-    localOffset: {x: 0, y: 1, z: 7.85}
+    localOffset: {x: 0, y: 1, z: 9.93}
     color: {r: 0.9924528, g: 0.9518926, b: 0.7845995, a: 1}
     intensity: 3.6
     range: 5
     seamGlow: 5.5
   - name: "D1 \u9580\u5F8C\u51492"
     slot: 0
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 352607300}
-    localOffset: {x: 0, y: 1, z: 5.16}
+    localOffset: {x: 0, y: 1, z: 5.06}
     color: {r: 0.9924528, g: 0.9518926, b: 0.7845995, a: 1}
-    intensity: 0.99
-    range: 5
+    intensity: 2.95
+    range: 4.13
     seamGlow: 5.5
   - name: "D2 \u9580\u5F8C\u5149"
     slot: 1
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 2124095869}
-    localOffset: {x: 0, y: 1, z: 0.38}
+    localOffset: {x: 0.00000002638399, y: 1.6601937, z: 0.38}
     color: {r: 0.48, g: 0.82, b: 1, a: 1}
     intensity: 1.25
     range: 1.65
     seamGlow: 1.8
   - name: "D3 \u9580\u5F8C\u5149"
     slot: 2
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 550388073}
-    localOffset: {x: 0, y: 1, z: 0.38}
-    color: {r: 1, g: 0.68, b: 0.4, a: 1}
-    intensity: 1.25
+    localOffset: {x: -0.00000005960466, y: 1.4861894, z: 0.38000017}
+    color: {r: 0.61698115, g: 0.9374152, b: 1, a: 1}
+    intensity: 2.48
     range: 1.65
     seamGlow: 1.8
   - name: "D4 \u9580\u5F8C\u5149"
     slot: 3
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 676747727}
-    localOffset: {x: 0, y: 1, z: 0.38}
+    localOffset: {x: 0, y: 1.52, z: 0.38}
     color: {r: 1, g: 0.68, b: 0.4, a: 1}
-    intensity: 1.25
+    intensity: 1
     range: 1.65
     seamGlow: 1.8
   - name: "D5 \u9580\u5F8C\u5149"
     slot: 4
+    disabled: 0
+    falloff: 3
     anchor: {fileID: 1674746561}
     localOffset: {x: 0, y: 1, z: 0.38}
     color: {r: 0.85, g: 0.91, b: 1, a: 1}
     intensity: 1.25
     range: 1.65
     seamGlow: 1.8
+  - name: "D1 \u88DC\u5149 3"
+    slot: 0
+    disabled: 0
+    falloff: 1.5
+    anchor: {fileID: 352607300}
+    localOffset: {x: 0, y: 1.3463722, z: 0.37999988}
+    color: {r: 1, g: 0.72, b: 0.42, a: 1}
+    intensity: 0.5
+    range: 1.65
+    seamGlow: 0
+  - name: "D2 \u88DC\u5149 2"
+    slot: 1
+    disabled: 0
+    falloff: 3
+    anchor: {fileID: 2124095869}
+    localOffset: {x: 0, y: 2.64, z: 4.86}
+    color: {r: 1, g: 0.8267067, b: 0.41960788, a: 1}
+    intensity: 8
+    range: 5
+    seamGlow: 0
+  - name: "D3 \u88DC\u5149 2"
+    slot: 2
+    disabled: 0
+    falloff: 5.54
+    anchor: {fileID: 550388073}
+    localOffset: {x: 0, y: 1, z: 10.98}
+    color: {r: 1, g: 0.85744035, b: 0.41960788, a: 1}
+    intensity: 8
+    range: 5
+    seamGlow: 0
+  - name: "D3 \u88DC\u5149 3"
+    slot: 2
+    disabled: 0
+    falloff: 3
+    anchor: {fileID: 550388073}
+    localOffset: {x: 0, y: 1, z: 5.56}
+    color: {r: 0.8055878, g: 1, b: 0.41960788, a: 1}
+    intensity: 0.76
+    range: 3.41
+    seamGlow: 0
+  - name: "D4 \u88DC\u5149 2"
+    slot: 3
+    disabled: 0
+    falloff: 3
+    anchor: {fileID: 676747727}
+    localOffset: {x: 0, y: 1, z: 2.28}
+    color: {r: 1, g: 0.72, b: 0.42, a: 1}
+    intensity: 0.5
+    range: 1.65
+    seamGlow: 0
 --- !u!1 &527596209
 GameObject:
   m_ObjectHideFlags: 0
@@ -1049,6 +1111,18 @@ PrefabInstance:
       propertyPath: 'doors.Array.data[4]'
       value: 
       objectReference: {fileID: 1674746562}
+    - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: flightStops.Array.data[1].position.x
+      value: 0.71294427
+      objectReference: {fileID: 0}
+    - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: flightStops.Array.data[1].position.z
+      value: -2.3853345
+      objectReference: {fileID: 0}
+    - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: flightStops.Array.data[4].position.y
+      value: 0.59660965
+      objectReference: {fileID: 0}
     - target: {fileID: 556743773669274803, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

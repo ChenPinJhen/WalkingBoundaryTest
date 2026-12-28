@@ -49,6 +49,8 @@ namespace WalkingExperience.Production
         {
             public string name;
             [HideInInspector] public int slot;
+            public bool disabled;
+            [Range(1,8)] public float falloff=3f;
             public Transform anchor;
             public Vector3 localOffset = new(0,1,.38f);
             public Color color = new(1,.72f,.42f);
@@ -59,28 +61,37 @@ namespace WalkingExperience.Production
         }
         [Header("門後照明（每扇門獨立調整）")]
         public DoorLight[] doorLights = new DoorLight[0];
-        readonly Vector4[] doorPositions = new Vector4[5], doorColors = new Vector4[5];
+        public const int LightsPerDoor=4;
+        readonly Vector4[] positions=new Vector4[20], colors=new Vector4[20], groups=new Vector4[5], leaks=new Vector4[5];
         void ApplyDoors()
         {
-            for(int j=0;j<5;j++)
+            // Pack enabled lights contiguously. Portal surfaces only sample their own group.
+            int count=0;
+            for(int group=0;group<5;group++)
             {
-                doorColors[j]=Vector4.zero;
-                doorPositions[j]=new Vector4(0,0,0,1);
+                int first=count;
+                Vector4 leak=Vector4.zero;
+                foreach(var d in doorLights)
+                {
+                    if(d==null || d.disabled || !d.anchor || !d.anchor.gameObject.activeInHierarchy || d.intensity<=0)continue;
+                    if((d.slot>=5?d.slot-5:d.slot)!=group)continue;
+                    var p=d.anchor.TransformPoint(d.localOffset);
+                    positions[count]=new Vector4(p.x,p.y,p.z,Mathf.Max(.1f,d.range));
+                    var c=d.color.linear*d.intensity;
+                    colors[count]=new Vector4(c.r,c.g,c.b,Mathf.Max(1,d.falloff));
+                    leak+=new Vector4(c.r,c.g,c.b,0)*d.seamGlow;
+                    if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
+                    if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
+                    if(++count-first==LightsPerDoor)break;
+                }
+                groups[group]=new Vector4(first,count,0,0);
+                leaks[group]=leak;
             }
-            foreach(var d in doorLights)
-            {
-                if(d==null || !d.anchor || !d.anchor.gameObject.activeInHierarchy)continue;
-                int j=d.slot>=5?d.slot-5:d.slot;
-                if(j<0 || j>=5)continue;
-                var p=d.anchor.TransformPoint(d.localOffset);
-                doorPositions[j]=new Vector4(p.x,p.y,p.z,Mathf.Max(.1f,d.range));
-                var c=d.color.linear*d.intensity;
-                doorColors[j]=new Vector4(c.r,c.g,c.b,d.seamGlow);
-                if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
-                if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
-            }
-            Shader.SetGlobalVectorArray("_DoorPos",doorPositions);
-            Shader.SetGlobalVectorArray("_DoorTint",doorColors);
+            Shader.SetGlobalVectorArray("_DoorLightPos",positions);
+            Shader.SetGlobalVectorArray("_DoorLightTint",colors);
+            Shader.SetGlobalVectorArray("_DoorGroups",groups);
+            Shader.SetGlobalVectorArray("_DoorLeaks",leaks);
+            Shader.SetGlobalInt("_DoorLightCount",count);
         }
         VolumeProfile transientProfile;
         Bloom bloom;
