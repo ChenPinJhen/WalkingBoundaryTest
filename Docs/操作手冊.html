@@ -203,21 +203,21 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>調整方式</th></tr>
 </thead><tbody>
-<tr><td>Color</td><td>光色。D6 冷藍、D7 暖黃</td></tr>
+<tr><td>Color</td><td>光色。D6 暖白偏粉、D7 暖黃</td></tr>
 <tr><td>Intensity</td><td>預設 1.25，設 0 可關掉該門燈與透光</td></tr>
 <tr><td>Range</td><td>預設 1.65m，控制照亮周圍材質的半徑</td></tr>
 <tr><td>Local Offset</td><td>相對門的位置，初始在門後 0.38m、高 1m</td></tr>
-<tr><td>Seam Glow</td><td>D6、D7 門縫和貓眼的發光倍率，預設 1.8。設 0 可以只保留周圍照明</td></tr>
+<tr><td>Seam Glow</td><td>D6 長窗與百葉、D7 貓眼的透光倍率，分別為 2.5、4。設 0 可以只保留周圍照明</td></tr>
 </tbody></table></div>
-<p>D5 在 S1S2 和 S3 各有一份，換場前後要一致就兩邊一起改。燈光由場景 Shader 計算，跟著門的位置及旋轉，隱藏時熄滅。D6 的光點補在窄窗旁，D7 對準原貓眼。這是材質透光效果，沒有即時投影。</p>
+<p>D5 在 S1S2 和 S3 各有一份，換場前後要一致就兩邊一起改。燈光由場景 Shader 計算，跟著門的位置及旋轉，隱藏時熄滅。D6 上方長窗最亮，下方百葉較暗。D7 只有貓眼透光。兩扇門的發光外框已移除。D6 的 Intensity 為 1.24、Range 為 2.9m。D7 的 Intensity 為 0.65、Range 為 2.5m。這是材質透光效果，沒有即時投影。</p>
 <p>每扇門最多 4 盞，燈光會疊加。取消名稱旁的勾選即可暫時關燈。按「移除此燈」可釋出名額，最後一盞保留作為門的定位參照，可取消勾選。</p>
 <ol>
 <li>展開 D1，按「+ 新增 D1 燈光」。工具會自動指定這扇門，改 Name 只改名稱。</li>
 <li>按燈旁的「定位」，或點 Scene 彩色小球。拖箭頭移動光源，拖球面控制點改半徑。勾「顯示全部燈光範圍」可比較重疊區域。Ctrl+Z 可復原。</li>
 <li>D1 門前補光可先試 Local Offset (0, 1, -0.5)，Intensity 0.4，Range 1.5。正 Z 是 D1 門後方向。不同模型的軸向可能不同，依 Scene 預覽調整。</li>
-<li>Falloff 預設 3，數字越高光越集中。D6、D7 新增的燈預設 Seam Glow 為 0，以免門縫過亮。停用的燈仍占一個名額。</li>
+<li>Falloff 預設 3，數字越高光越集中。D6、D7 新增的燈預設 Seam Glow 為 0，以免窗光或貓眼過亮。停用的燈仍占一個名額。</li>
 </ol>
-<p><a href="images/Light-Door06.png">D6 預覽</a>　<a href="images/Light-Door07.png">D7 預覽</a></p>
+<p><a href="images/S3-Door06.png">D6 預覽</a>　<a href="images/S3-Door07.png">D7 預覽</a>　<a href="images/S3-Hall.png">走廊預覽</a></p>
 <p>世界底光沒有半徑。用 World Brightness 和 Ambient Tint 控制亮度與色調，Fog Start／End 控制能看多遠。蝴蝶照明用 Butterfly Light Range、Intensity、Color，翅膀發光用 Emission Multiplier、Emission Tint。</p>
 <p>S1S2 和 S3 各自選 Content 的 <strong>S1S2 Atmosphere</strong>。雖然元件名字有 S1S2，S3 也使用它；各章數值可以不同。</p>
 <div class="table-scroll"><table><thead>

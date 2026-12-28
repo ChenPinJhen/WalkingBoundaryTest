@@ -1113,11 +1113,11 @@ PrefabInstance:
       objectReference: {fileID: 1674746562}
     - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: flightStops.Array.data[1].position.x
-      value: 0.71294427
+      value: 0.8671808
       objectReference: {fileID: 0}
     - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: flightStops.Array.data[1].position.z
-      value: -2.3853345
+      value: -0.31235537
       objectReference: {fileID: 0}
     - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: flightStops.Array.data[4].position.y

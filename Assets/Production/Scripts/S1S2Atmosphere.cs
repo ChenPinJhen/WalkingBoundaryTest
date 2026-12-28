@@ -56,7 +56,7 @@ namespace WalkingExperience.Production
             public Color color = new(1,.72f,.42f);
             [Range(0,8)] public float intensity = 1.25f;
             [Range(.1f,5)] public float range = 1.65f;
-            [Tooltip("D6、D7 的門縫及貓眼亮度倍率")]
+            [Tooltip("D6 長窗和百葉、D7 貓眼的透光亮度倍率")]
             [Range(0,8)] public float seamGlow = 1.8f;
         }
         [Header("門後照明（每扇門獨立調整）")]
@@ -91,15 +91,15 @@ namespace WalkingExperience.Production
                 Vector4 leak=Vector4.zero;
                 foreach(var d in doorLights)
                 {
-                    if(d==null || d.disabled || !d.anchor || !d.anchor.gameObject.activeInHierarchy || d.intensity<=0)continue;
-                    if((d.slot>=5?d.slot-5:d.slot)!=group)continue;
+                    if(d==null || !d.anchor || (d.slot>=5?d.slot-5:d.slot)!=group)continue;
+                    if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
+                    if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
+                    if(d.disabled || !d.anchor.gameObject.activeInHierarchy || d.intensity<=0)continue;
                     var p=d.anchor.TransformPoint(d.localOffset);
                     positions[count]=new Vector4(p.x,p.y,p.z,Mathf.Max(.1f,d.range));
                     var c=d.color.linear*d.intensity;
                     colors[count]=new Vector4(c.r,c.g,c.b,Mathf.Max(1,d.falloff));
                     leak+=new Vector4(c.r,c.g,c.b,0)*d.seamGlow;
-                    if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
-                    if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
                     if(++count-first==LightsPerDoor)break;
                 }
                 groups[group]=new Vector4(first,count,0,0);
