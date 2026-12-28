@@ -50,6 +50,8 @@ namespace WalkingExperience.Production
         public bool HiddenStepPending { get; private set; }
         public bool QueueHiddenStep() { if (HiddenStepPending || CompletedSteps >= steps.Count) return false; HiddenStepPending = true; return true; }
         public event Action<string> DoorCrossed;
+        public event Action<string> GridRevealed;
+        readonly HashSet<string> revealedWalls = new();
         readonly List<GameObject> visuals = new();
         readonly List<Mesh> meshes = new();
         readonly List<List<Rect>> solidAreas = new();
@@ -151,11 +153,11 @@ namespace WalkingExperience.Production
             if (CompletedSteps >= steps.Count) return false;
             HiddenStepPending = false; CompletedSteps++; builtSteps = -1; sampled = false; return true;
         }
-        public void ResetSteps() { HiddenStepPending = false; CompletedSteps = 0; builtSteps = -1; sampled = false; }
+        public void ResetSteps() { HiddenStepPending = false; CompletedSteps = 0; builtSteps = -1; sampled = false; revealedWalls.Clear(); }
         public void InvalidateGeometry() { builtSteps = -1; }
         public void Warmup() { if (builtSteps != CompletedSteps || visuals.Count != walls.Count) Rebuild(); }
-        void OnEnable() { sampled = false; }
-        void OnDisable() { sampled = false; }
+        void OnEnable() { sampled = false; revealedWalls.Clear(); }
+        void OnDisable() { sampled = false; revealedWalls.Clear(); }
         void LateUpdate()
         {
             if (!Application.isPlaying) return;
@@ -167,9 +169,17 @@ namespace WalkingExperience.Production
                     CompleteNextStep();
             }
             Warmup();
-            if (!headset) { foreach (var v in visuals) v.SetActive(false); return; }
+            if (!headset) { foreach (var v in visuals) v.SetActive(false); revealedWalls.Clear(); return; }
             Vector3 head = transform.InverseTransformPoint(headset.position);
-            for (int i = 0; i < walls.Count; i++) visuals[i].SetActive(walls[i].active && DistanceToSolid(walls[i], head, CompletedSteps, solidAreas[i]) <= revealDistance);
+            for (int i = 0; i < walls.Count; i++)
+            {
+                var wall = walls[i];
+                bool visible = wall.active && DistanceToSolid(wall, head, CompletedSteps, solidAreas[i]) <= revealDistance;
+                visuals[i].SetActive(visible);
+                // Stable wall IDs survive geometry rebuilds while another wall shrinks.
+                if (visible) { if (revealedWalls.Add(wall.id)) GridRevealed?.Invoke(wall.id); }
+                else revealedWalls.Remove(wall.id);
+            }
             if (automaticShrinkOnApproach && CompletedSteps < steps.Count)
             {
                 int index = walls.FindIndex(w => w.id == steps[CompletedSteps].wallId);
