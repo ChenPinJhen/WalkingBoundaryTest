@@ -1062,6 +1062,8 @@ MonoBehaviour:
     scenePath: Assets/Production/Scenes/World_S1S2.unity
   - name: "S3 \u7C89\u8272\u6642\u9418\u8D70\u5ECA\uFF0F\u8D70\u7246"
     scenePath: Assets/Production/Scenes/World_S3.unity
+  - name: "S4 \u7B2C\u4E00\u9593\u30FB\u6D1E\u7A74\u51FA\u53E3"
+    scenePath: Assets/Production/Scenes/World_S4.unity
   - name: "S5 \u7F8E\u63F4\u5927\u6A13"
     scenePath: Assets/Production/Scenes/World_Building.unity
   fadeSeconds: 0.25
@@ -1320,6 +1322,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.ProductionRigSimulator
   speed: 1.2
+  editorStandingHeight: 1.6
+  editorCrouchHeight: 0.95
 --- !u!114 &1553767638
 MonoBehaviour:
   m_ObjectHideFlags: 0

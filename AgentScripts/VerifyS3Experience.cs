@@ -21,7 +21,7 @@ public static class VerifyS3Experience
         var outside=flow.GetComponent<BoundaryOutsideView>();Check(outside,"Blue outside view missing");
         var s3=UnityEngine.Object.FindObjectsByType<S3Experience>(FindObjectsInactive.Include,FindObjectsSortMode.None).Single();
         Check(!s3.gameObject.activeInHierarchy,"Preloaded S3 should stay hidden");
-        s3.whiteRoomWaitSeconds=.35f;s3.flightSpeed=8f;s3.maximumLead=100f;s3.hoverAmplitude=0f;
+        s3.video=null;s3.whiteRoomWaitSeconds=.35f;s3.flightSpeed=8f;s3.maximumLead=100f;s3.hoverAmplitude=0f;
         var realHead=flow.headset;var rig=realHead.GetComponentInParent<OVRCameraRig>().transform;
         Vector3 rigPosition=rig.position;Quaternion rigRotation=rig.rotation;
         var probe=new GameObject("Temporary S3 walkthrough probe");SceneManager.MoveGameObjectToScene(probe,flow.gameObject.scene);

@@ -16,14 +16,14 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <a href='#section-12'>5. 蝴蝶與門動畫怎麼配</a>
 <a href='#section-17'>6. 白房關門、等待與 S3 交接</a>
 <a href='#section-18'>7. S3 房間旋轉與蹲洞</a>
-<a href='#section-22'>8. S3 網格與洞口怎麼編</a>
-<a href='#section-23'>9. 暗場、霧、蝴蝶亮度與輪廓</a>
-<a href='#section-27'>10. 聲音、空間音訊與頭顯輸出</a>
-<a href='#section-29'>11. 越界全藍與換場</a>
-<a href='#section-30'>12. 常見問題與排查順序</a>
-<a href='#section-31'>13. 每次大改後怎麼驗收</a>
-<a href='#section-32'>14. 這一版備份與取回方式</a>
-<a href='#section-33'>15. 延伸說明</a>
+<a href='#section-23'>8. S3 網格與洞口怎麼編</a>
+<a href='#section-24'>9. 暗場、霧、蝴蝶亮度與輪廓</a>
+<a href='#section-28'>10. 聲音、空間音訊與頭顯輸出</a>
+<a href='#section-30'>11. 越界全藍與換場</a>
+<a href='#section-31'>12. 常見問題與排查順序</a>
+<a href='#section-32'>13. 每次大改後怎麼驗收</a>
+<a href='#section-33'>14. 這一版備份與取回方式</a>
+<a href='#section-34'>15. 延伸說明</a>
 </nav><main><div class="topbar"><button onclick="window.print()">列印／另存 PDF</button><span>Ctrl + F 搜尋參數名稱；左側點選章節。</span></div><h1 id='section-1'>WalkingBoundaryTest 製作版操作手冊</h1>
 <p>更新：2026-12-28。適用專案：<code>E:\VRProjects\WalkingBoundaryTest</code>，Unity 6000.3.15f1。</p>
 <p>這份手冊依目前已接好的製作版整理。舊 TestData、ImportTest 留作對照；正式修改以 Production 場景為主。數值範例是這版的參考值，若你後來改過，以 Inspector 現值為準。</p>
@@ -33,11 +33,12 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </thead><tbody>
 <tr><td>編輯 S1、S2，或從頭測體驗</td><td>Unity 選單 Tools → Walking Experience → 開啟製作版與 S1S2 編輯場景</td></tr>
 <tr><td>預覽 S3、編輯走牆與洞口</td><td>Tools → Walking Experience → 開啟 S3 與旋轉預覽</td></tr>
+<tr><td>編輯 S4 第一間</td><td>Tools → Walking Experience → 開啟 S4 第一間房編輯場景</td></tr>
 <tr><td>Play 中直接切章節</td><td>選 ProductionCore 裡的 Experience Flow（換場控制），在 Production Scene Flow 按章節切換按鈕</td></tr>
 <tr><td>對照原始外觀</td><td>開 ImportTest；不要把它當正式製作場景修改</td></tr>
 <tr><td>對照舊測試工具</td><td>開 TestData；它不是目前正式互動的入口</td></tr>
 </tbody></table></div>
-<p><code>ProductionCore</code> 放常駐頭顯 Rig、換場與越界畫面；<code>World_S1S2</code> 放 S1/S2；<code>World_S3</code> 放粉色時鐘走廊與走牆；<code>World_Building</code> 放美援大樓換場測試內容。各內容 Scene 不需要再放一套 XR Rig。</p>
+<p><code>ProductionCore</code> 放常駐頭顯 Rig、換場與越界畫面；<code>World_S1S2</code> 放 S1/S2；<code>World_S3</code> 放粉色時鐘走廊與走牆，World_S4 放第一間粉色房間。<code>World_Building</code> 放美援大樓換場測試內容。各內容 Scene 不需要再放一套 XR Rig。</p>
 <p><strong>Play 預設從 S1 開始，即使你編輯時開的是 S3。</strong> 想單測 S3，Play 後再用 Core 的章節按鈕切到 S3；再用 S3 Experience 的測試按鈕跳到走牆階段。</p>
 <h3 id='section-3'>手把蘑菇頭原地移動</h3>
 <p>在頭顯中用<strong>左手搖桿</strong>前後左右移動；方向依頭部視線的水平朝向，抬頭低頭不會上下飛。真實走路仍可同時使用。</p>
@@ -166,7 +167,9 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </tbody></table></div>
 <p>Scene 綠框是開始計時的深度，紅框是退回重開的深度；Play 中 Inspector 會顯示實際深入門後距離與停留秒數。重開不會重設 S1/S2 進度，門完全關妥後才交接 S3。這是以頭顯位置預留身體餘量，並非全身追蹤；請戴頭顯確認展場的門片掃過範圍。若你把黃色區域縮得比綠線還淺，將永遠無法滿足關門條件。</p>
 <p>關門後 S3 以門框座標接上，XR Rig 不重建、不移動真實追蹤位置。門框若明顯跳動，先查 D5 模型、Door Anchor 與 S3 Transition Anchor 的對位；不要靠移動 CenterEyeAnchor 補誤差。</p>
-<p>白房等待在 <strong>S3 Experience → White Room Wait Seconds</strong> 調，參考 8 秒。Video 保持空白時使用秒數。之後放入 VideoClip，流程會等影片結束再開門；需實測格式與畫面音訊，不能只用秒數測試結果推定影片也正常。不要另改 S3Sequence 的 Preview Seconds，正式控制器會覆寫它。</p>
+<p>D5 關好後，S3 Experience → Video 會播放 <strong>LIMIT_TV.mp4</strong>，約 66 秒，播完再開門。這是原 MOV 的 1440&#215;1080、24 fps 播放副本。要改成純等待，清空 Video 再調 White Room Wait Seconds。S3Sequence 的 Preview Seconds 由正式控制器覆寫。</p>
+<p>畫面貼在 S3_VR → TV → TV_Screen 原曲面。LimitTV 材質的 Brightness 控制螢幕亮度。正常播放用影片內的聲音。如果播放器無法自行前進，S3Sequence 會使用對應的 LIMIT_TV_Audio 音軌推進畫面。換片時請同步更換 Fallback For 和 Fallback Audio，否則新片不會套用這組備援。</p>
+<p><a href="images/Room-TVmid.png">電視播放預覽</a></p>
 <h2 id='section-18'>7. S3 房間旋轉與蹲洞</h2>
 <h3 id='section-19'>不用 Play 就能看轉完的位置</h3>
 <p>S3 Experience 的「Scene 旋轉預覽」0～1 對應 0～90&#176;，也能按「原始房間」「90&#176; 與洞口」。預覽保持時可選別的網格或路點編輯；儲存、進 Play、重新編譯前會自動還原房間姿勢，避免把 90&#176; 存成開場狀態。</p>
@@ -188,8 +191,12 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <h3 id='section-21'>洞口與蹲下判定</h3>
 <p>Crouch Head Height 預設 1.2m，以旋轉後的虛擬地板為基準。實際頭高上限取「1.2m 加地面抬升量」與「記錄的站高減 0.18m」較低者。Opening Margin 預設 0.03m。對準有效開口後，先探頭進入 45cm 內再蹲低也能通過。超過此深度仍未蹲低，或穿過實牆、貼到框邊，仍會變藍。</p>
 <p>六面網格都放在可旋轉世界下，會一起轉；不要再手動多轉一次網格。Play 時 S3 Experience 的「洞口」提示會指出：尚未到走牆階段、頭部未對準有效洞口、還要再蹲低，或已符合條件。先看實際頭高讀值，再調上面兩項。先伸頭再蹲下也可完成。</p>
-<p>通過需要從天花板網格的內側穿到外側、頭顯在有效開口內、並符合蹲下高度。站著探頭、從實心牆旁出去仍會全藍。通過後進入 TunnelEntered，後方時鐘關閉、洞穴動畫開始，目前留在 S3，不自動進入尚未接好的 S4。</p>
-<h2 id='section-22'>8. S3 網格與洞口怎麼編</h2>
+<p>通過需要從天花板網格的內側穿到外側、頭顯在有效開口內、並符合蹲下高度。站著探頭、從實心牆旁出去仍會全藍。通過後進入 TunnelEntered，時鐘走廊隱藏，S4 第一間依旋轉後的 S3_VR 定位。蝴蝶移往出口，從洞內沿出口方向穿過門檻時，流程切到 S4 並保留原 Tunnel08。</p>
+<h3 id='section-22'>S4 第一間與洞口</h3>
+<p>用 Tools → Walking Experience → 開啟 S4 第一間房編輯場景。只編輯 World_S4 的 Content，保留 S4_From_S3 和 S4_Room 內建偏移。房間預覽燈可調色、範圍和亮度。單獨開 S4 不會另外放一份洞穴。要檢查接縫請從 S3 的 90&#176; 走牆測試進入，直接跳 S4 只看房間。</p>
+<p>洞穴銜接使用 S3 Content → S4 Tunnel Link，門檻為 S3_VR 局部座標 (0.45, 3.21, -1.10)，寬 1.25m。尚未接上 S4 內的限縮、出口和第二間。</p>
+<p><a href="images/Room-Tunnel.png">洞內看向出口</a>　<a href="images/Room-S4.png">進入第一間</a></p>
+<h2 id='section-23'>8. S3 網格與洞口怎麼編</h2>
 <p>在 <code>可旋轉世界（只轉模型） &gt; S3 可編輯網格</code> 下選目標 <strong>S3 Grid Plane</strong>。</p>
 <ol>
 <li>用 W 移動、E 旋轉整面，Scene 控制柄調大小。網格位於自身局部 XY 平面，Z 正方向是內側判定。</li>
@@ -199,8 +206,8 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <li>網格和蝴蝶都應留在可旋轉世界下；Core 的實體追蹤 Rig 不放進去。</li>
 </ol>
 <p>素材原天花板洞口約 X 1.2m、Z 1m，轉完約 <strong>1m 寬、1.2m 高</strong>。修改網格洞口不會擴大模型的實際洞口；要一起修改模型才會一致。Scene 的藍色 5&#215;6m 框只是實體範圍參考，不會替你自動對位場地。</p>
-<h2 id='section-23'>9. 暗場、霧、蝴蝶亮度與輪廓</h2>
-<h3 id='section-24'>每扇門的光</h3>
+<h2 id='section-24'>9. 暗場、霧、蝴蝶亮度與輪廓</h2>
+<h3 id='section-25'>每扇門的光</h3>
 <p>停止 Play，在 World_S1S2 → Content，或 World_S3 → Content — S3互動與參數，找到 S1S2 Atmosphere → Door Lights。展開對應門名，改好後儲存場景。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>調整方式</th></tr>
@@ -243,7 +250,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </tbody></table></div>
 <p>建議依序調底光 → 蝴蝶本體 → 照地面的燈 → 霧 → Bloom。不要只拉高 Bloom，否則輪廓容易糊掉。霧是距離霧，並非體積光束。蝴蝶燈沒有陰影遮擋，薄牆另一側可能也被照亮。</p>
 <p>本版另用 <code>Production/Materials/ButterflyNightSky.mat</code>，Exposure = <strong>0.01</strong>；兩章 Production Stage 的 Skybox 指向這份副本。想調真正天空亮度，點這個材質的 Exposure；Background Brightness 控制的是場景中自訂材質的背景表面。原 Sky1 沒改。</p>
-<h3 id='section-25'>想讓光影更有層次，可以依這個順序做</h3>
+<h3 id='section-26'>想讓光影更有層次，可以依這個順序做</h3>
 <ol>
 <li><strong>先用已完成的局部光與明暗轉折。</strong> 減少 World Brightness、縮小 Light Range、增加 Falloff Power；Light Wrap 約 0.05～0.15 可保留形體而不把暗面全部補亮。這些形狀參數目前作用於自訂場景材質，URP Lit 材質仍使用 Unity Point Light 的光照曲線。</li>
 <li><strong>補門框、牆角與接觸處 AO。</strong> 建議烘焙 AO 貼圖／頂點遮蔽，讓接縫與凹陷有深度；它能跟著模型旋轉。不要把移動蝴蝶的直接光整個烘死。現有程序網格 Shader 需在產生網格顏色後接 AO，不能只把一張 AO 圖拖到未支援的欄位。</li>
@@ -255,11 +262,11 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <figure><img src='images/Grass-Alpha-Fixed.png' alt='草地透明裁切測試，洋紅底是檢查透明區的背景，不是正式場景' /><figcaption>草地透明裁切測試，洋紅底是檢查透明區的背景，不是正式場景</figcaption></figure>
 <figure><img src='images/WhiteRoom-Grid-Fixed.png' alt='白房格線檢查，暫用亮光確認側牆連續格線；實際亮度使用暗場參數' /><figcaption>白房格線檢查，暫用亮光確認側牆連續格線；實際亮度使用暗場參數</figcaption></figure>
 <p>Scene 與 Game 明暗不同時，先查 Scene 的 Effects／Fog／Post Processing 預覽；只有 Game 沒光暈時再查相機 Post Processing、Volume Layer 與 Bloom 開關。正式效果仍以頭顯為準。日常從 Atmosphere 調，不必直接改它產生的臨時 Volume Profile。</p>
-<h3 id='section-26'>為什麼這次蝴蝶輪廓修好了</h3>
+<h3 id='section-27'>為什麼這次蝴蝶輪廓修好了</h3>
 <p>舊發光材質的 Base Map、Emission Map 空白，翅膀成為整片白色幾何形狀。現在使用 <code>Assets/Production/Materials/Butterfly/ButterflyTexturedGlow0～3.mat</code>，補回 ImportTest 使用的圖集、Alpha Clipping（Threshold 0.4）、雙面顯示，Emission Map 也使用同一張翅膀圖。既有飛行動畫、路線和點光源保留。</p>
 <p>若要自己換外觀：點蝴蝶 Renderer 的材質，確認 Base Map、Emission Map 都有圖，Alpha Clipping 開啟，Render Face 為 Both。Threshold 越高裁得越多；先微調並看兩面。共用材質的改動會同時影響 S1S2 與 S3；若只要改一章，先複製材質，再只指定給該章 Renderer。</p>
 <figure><img src='images/S3-Butterfly-Repaired.png' alt='S3 蝴蝶修復後的 Editor 相機示意' /><figcaption>S3 蝴蝶修復後的 Editor 相機示意</figcaption></figure>
-<h2 id='section-27'>10. 聲音、空間音訊與頭顯輸出</h2>
+<h2 id='section-28'>10. 聲音、空間音訊與頭顯輸出</h2>
 <div class="table-scroll"><table><thead>
 <tr><th>聲音</th><th>目前控制方式</th><th>想改時找哪裡</th></tr>
 </thead><tbody>
@@ -286,14 +293,14 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <tr><td>Spread</td><td>擴散聲像，對單／雙聲道與插件的效果不同</td></tr>
 </tbody></table></div>
 <p>Meta Spatial Audio 的進階欄位依目前 Building Block 元件而定；先用近／遠、左／右、轉頭測定位，再調衰減。加了空間化並不代表會自動有牆體遮擋或房間混響，需另外的聲學配置。</p>
-<h3 id='section-28'>Editor 聲音從電腦出來</h3>
+<h3 id='section-29'>Editor 聲音從電腦出來</h3>
 <p>先停止 Play。Windows 設定 → 系統 → 音效 → 音量混音程式 → Unity／WalkingBoundaryTest → 輸出，選 Oculus Virtual Audio Device。Quest Link 的「在 VR 中聆聽電腦音訊」也要開。若 Unity 留著舊連線，儲存後重開 Editor。<strong>Audio Mixer 不決定實體輸出裝置。</strong> 正式 Quest 獨立 APK 在頭顯上執行，使用頭顯音訊。</p>
-<h2 id='section-29'>11. 越界全藍與換場</h2>
+<h2 id='section-30'>11. 越界全藍與換場</h2>
 <p>Core 的 Experience Flow 上 <strong>Boundary Outside View</strong>：Solid Color Outside 為開關、Outside Color 為全畫面顏色，Crossing Tolerance 參考 0.005m。它是越過實心邊界後的畫面處理；Reveal Distance 是靠近時顯示網格，兩者不同。</p>
 <p>S3 的邊界會跟著房間轉；合法蹲下穿洞例外，站著穿洞或從洞旁出去仍全藍。白房範圍在 White Room Bounds；若大改白房位置尺寸，這裡也要校正。這些網格不是物理屏障，展場仍要對位真實安全範圍。</p>
 <p>換場選 <strong>Production Scene Flow</strong>：Preload Next 保持開可預載下一章；Fade Seconds 參考 0.25 秒，普通切章節使用淡出入。S2→S3 提前顯示 S3 白房，關門後結束 S2 互動。Inspector 可看目前章節、下一場是否已預載、換場中與上次耗時；耗時是這台電腦的數字，不代表 Quest 也一樣。</p>
 <p>目前 S5 可手動切換查看大樓模型；S4 詳細找門限縮、S5 詳細互動與最後 Passthrough 結尾尚未接完。不要用舊 World_PinkRoom 當新 S3 修改。新增內容 Scene 後還要放入 Build Profiles／Scene List 並接章節資料。</p>
-<h2 id='section-30'>12. 常見問題與排查順序</h2>
+<h2 id='section-31'>12. 常見問題與排查順序</h2>
 <div class="table-scroll"><table><thead>
 <tr><th>現象</th><th>先檢查</th></tr>
 </thead><tbody>
@@ -314,7 +321,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <tr><td>Android SDK not Found 又出現</td><td>是否由 E 槽完整的 Unity 6000.3.15f1 開啟；見 AndroidSDKHubRepair-20261228.md</td></tr>
 </tbody></table></div>
 <p>無頭顯的 Editor 模擬支援方向鍵移動、Q/E 轉向；先點 Game 視窗，<strong>按住 C 蹲下、放開站起</strong>。站高約 1.6m、蹲高約 0.95m，可在 Core → XR Rig 的 Production Rig Simulator 調 Editor Standing Height／Editor Crouch Height。XR 已啟用時，C 不會覆寫真實頭顯追蹤，請本人真的蹲下；這次測試環境 XR 已啟用，因此沒有執行無頭顯 C 鍵分支。鍵盤模擬不能取代實際頭顯的舒適度驗收。</p>
-<h2 id='section-31'>13. 每次大改後怎麼驗收</h2>
+<h2 id='section-32'>13. 每次大改後怎麼驗收</h2>
 <ol>
 <li>從 S1 開始，三邊網格是完整面，接近約 0.3m 出現；待離開後確認該面隱藏縮一次。</li>
 <li>蝴蝶走正確路線且持續拍翅；各門等到它到門前才播動畫。D1/D2/D3 門聲開場播，D4Sound 則等 D4 開完才作為 S2 背景播放。</li>
@@ -331,7 +338,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p>本次新增搖桿／出生點／D2、D4、D7 音訊的 Play 檢查 <strong>38 項通過</strong>，並重新通過 S1→S2→S3 <strong>41 項</strong>回歸檢查。搖桿驗證使用同一移動入口測試位移與追蹤保留；實體手把輸入手感及頭顯耳機定位尚待本人戴上確認。</p>
 <p>後續本次修正已通過 <strong>33 項</strong>拍翅、實際門片姿勢、D4 背景切換、封邊與 D5 進退檢查，並再次通過 <strong>41 項</strong> S3 流程和 <strong>38 項</strong>搖桿／出生點／音訊檢查。D4 關閉及打開的 Editor 相機畫面已檢視；臨時相機已移除，原始素材保留。這些是 Editor 驗證，仍需頭顯確認實際門片距離與聽感。</p>
 <p>草地／白房／蹲洞／暗場這一版另通過 <strong>23 項</strong>檢查，包含全部網格隨房間轉 90&#176;、站立與框邊仍拒絕、1.15m 頭高正常穿洞、Shader 編譯和暗場燈霧設定；草地透明、側牆連續網格與暗場相機畫面也已檢視。</p>
-<h2 id='section-32'>14. 這一版備份與取回方式</h2>
+<h2 id='section-33'>14. 這一版備份與取回方式</h2>
 <p>程式與場景快照：<code>6fea1b78dbd737569b10d09d6aebcd0ceeaa24d4</code>。</p>
 <p>GitHub 備份分支：<a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/s3-butterfly-20261228-113231">backup/s3-butterfly-20261228-113231</a>。此分支另收錄手冊的文件提交；上述 commit 固定指向開始寫手冊前的場景版本。GitHub 的 main 未更新，備份位於獨立分支。</p>
 <p>2026-12-28 加搖桿／移出生點／查新門聲之前，另完成 <a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/before-thumbstick-spawn-audio-20261228-135423">backup/before-thumbstick-spawn-audio-20261228-135423</a>，commit <strong>b7262d0</strong>，包含你新加入的三個音檔與場景設定。</p>
@@ -339,7 +346,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p>本次修草地透明、白房格線、蹲洞判定與暗場前，另完成 <a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/before-ground-grid-crawl-dark-20261228-151600">backup/before-ground-grid-crawl-dark-20261228-151600</a>，commit <strong>d556f83</strong>，保留你原來較亮的光照參數與前次門／動畫修正；本機目前已在這個新分支繼續工作。</p>
 <p>想確認備份，可在 GitHub 點檔案與 commit 記錄。要取回比較，建議先在另一個資料夾下載／clone 這個分支，用 Unity Hub 加入副本專案；保留 Git LFS 完整檔案，不只下載到指標文字。先保存手上未提交修改，不要用 reset --hard 去覆蓋正在製作的專案。</p>
 <p>整機重灌後，專案備份包含 Assets、Packages、ProjectSettings、Docs；Unity Editor、Android 模組、Meta Quest Link 與 Windows 音訊路由要另行安裝／設定，Library 可由 Unity 重新產生。</p>
-<h2 id='section-33'>15. 延伸說明</h2>
+<h2 id='section-34'>15. 延伸說明</h2>
 <ul>
 <li><a href="S3Interaction.md">S3 完整互動與欄位</a></li>
 <li><a href="S1S2Interaction.md">S1/S2 互動</a></li>

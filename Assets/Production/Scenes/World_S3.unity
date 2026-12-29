@@ -307,6 +307,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1285468853}
   m_LocalEulerAnglesHint: {x: -5.935393, y: 117.5514, z: -3.0880196}
+--- !u!4 &59528825 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3236765456882183743, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+  m_PrefabInstance: {fileID: 908138803}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &67397213
 GameObject:
   m_ObjectHideFlags: 0
@@ -6270,7 +6275,7 @@ PrefabInstance:
     - target: {fileID: 5221306680850770277, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5559774c0a9e0b6448e59d73a21ad03f, type: 2}
+      objectReference: {fileID: 2100000, guid: 5f12a05e77c5af84fb553dd228d88fdb, type: 2}
     - target: {fileID: 5227841752159326451, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -6423,6 +6428,18 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ac8aa41e34514c64f840668def855a48, type: 2}
+    - target: {fileID: 5753621635329719412, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+      propertyPath: video
+      value: 
+      objectReference: {fileID: 32900000, guid: 94a70a1b68c467449945207833ed1f54, type: 3}
+    - target: {fileID: 5753621635329719412, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+      propertyPath: fallbackFor
+      value: 
+      objectReference: {fileID: 32900000, guid: 94a70a1b68c467449945207833ed1f54, type: 3}
+    - target: {fileID: 5753621635329719412, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
+      propertyPath: fallbackAudio
+      value: 
+      objectReference: {fileID: 8300000, guid: 5fec02bf5cb6d324db1adf90aff0f6cc, type: 3}
     - target: {fileID: 5753621635329719412, guid: df61ba2a0e46bb4449afcde15191add1, type: 3}
       propertyPath: previewSeconds
       value: 8
@@ -7626,7 +7643,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 8795070283081364906, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 949cab4b02b6f3741855f65f36776f3b, type: 3}
+  m_Resource: {fileID: 8300000, guid: b9583d3dcd379754fa1db252757e6117, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -8122,6 +8139,7 @@ Transform:
   - {fileID: 910903987}
   - {fileID: 1122612888}
   - {fileID: 1407121817}
+  - {fileID: 1615510286}
   m_Father: {fileID: 1089383266}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1030886036
@@ -8414,6 +8432,7 @@ GameObject:
   - component: {fileID: 1089383266}
   - component: {fileID: 1089383267}
   - component: {fileID: 1089383265}
+  - component: {fileID: 1089383268}
   m_Layer: 0
   m_Name: "Content \u2014 S3\u4E92\u52D5\u8207\u53C3\u6578"
   m_TagString: Untagged
@@ -8530,7 +8549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S3Experience
   whiteRoomWaitSeconds: 8
-  video: {fileID: 0}
+  video: {fileID: 32900000, guid: 94a70a1b68c467449945207833ed1f54, type: 3}
   sequence: {fileID: 908138810}
   doorCloseClip: {fileID: 7400000, guid: 9bc7b8bc5b08f7d498a792cd170742c9, type: 2}
   butterfly: {fileID: 507314225}
@@ -8570,6 +8589,22 @@ MonoBehaviour:
   clocksAnimator: {fileID: 908138807}
   tunnelAnimator: {fileID: 908138805}
   clocksGroup: {fileID: 908138806}
+--- !u!114 &1089383268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089383264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 320ea221011d67b4c82c9aab72ae804a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S4TunnelLink
+  tunnel: {fileID: 59528825}
+  exitGuide: {fileID: 1615510286}
+  sill: {x: 0.45, y: 3.21, z: -1.1}
+  width: 1.25
 --- !u!1 &1106739254
 GameObject:
   m_ObjectHideFlags: 0
@@ -11212,6 +11247,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 647667009}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!1 &1615510285
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1615510286}
+  m_Layer: 0
+  m_Name: "S4 \u6D1E\u53E3\u8774\u8776\u5F15\u5C0E\u9EDE"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1615510286
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1615510285}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.12, y: 3.21, z: -1.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1025479914}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1619144230
 GameObject:
   m_ObjectHideFlags: 0

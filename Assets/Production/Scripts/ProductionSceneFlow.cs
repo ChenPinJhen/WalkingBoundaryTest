@@ -113,6 +113,23 @@ namespace WalkingExperience.Production
             LastTransitionSeconds = Time.realtimeSinceStartup - started; Busy = false;
             if (preloadNext && index + 1 < chapters.Length) StartCoroutine(Preload(index + 1));
         }
+        internal void EnterAlignedRoom(int index)
+        {
+            if(Busy || !loaded.TryGetValue(index,out var stage)||!stage.content.activeSelf)return;
+            StartCoroutine(CommitRoom(index,stage));
+        }
+        IEnumerator CommitRoom(int index,ProductionStage stage)
+        {
+            Busy=true;
+            int old=CurrentIndex;
+            CurrentIndex=index;
+            ReadyNextIndex=-1;
+            loaded[old].Hide();
+            stage.Show(null);
+            yield return Remove(old);
+            Busy=false;
+            if(preloadNext && index+1<chapters.Length)StartCoroutine(Preload(index+1));
+        }
         internal ProductionStage EntranceStage(int index)
         {
             if(Busy||index!=CurrentIndex+1||index>=chapters.Length)return null;

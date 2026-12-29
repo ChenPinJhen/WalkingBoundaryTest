@@ -14,13 +14,13 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.13433252, g: 0.17029071, b: 0.21509439, a: 1}
+  m_Fog: 1
+  m_FogColor: {r: 0.13962269, g: 0.07244573, b: 0.1066827, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 1.2
-  m_LinearFogEnd: 8.43
-  m_AmbientSkyColor: {r: 0.047275472, g: 0.029168075, b: 0.043814644, a: 0.048}
+  m_LinearFogEnd: 10
+  m_AmbientSkyColor: {r: 0.010833962, g: 0.0066843503, b: 0.010040856, a: 0.011}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 0.47
@@ -531,16 +531,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8beacab553939bf42b194f9d8d43103f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Atmosphere
-  worldBrightness: 0.048
+  worldBrightness: 0.011
   ambientTint: {r: 0.98490566, g: 0.6076682, b: 0.9128051, a: 1}
-  backgroundBrightness: 0.13
-  modelGridBrightness: 0.057
+  backgroundBrightness: 0.006
+  modelGridBrightness: 0.052
   mainLightIntensity: 0
-  fogEnabled: 0
-  fogColor: {r: 0.13433252, g: 0.17029071, b: 0.21509439, a: 1}
+  fogEnabled: 1
+  fogColor: {r: 0.13962269, g: 0.07244573, b: 0.1066827, a: 1}
   fogStart: 1.2
-  fogEnd: 8.43
-  emissionMultiplier: 0.8
+  fogEnd: 10
+  emissionMultiplier: 1
   emissionTint: {r: 0.8509804, g: 0.9967796, b: 1, a: 1}
   butterflyLightColor: {r: 1, g: 0.87707436, b: 0.45098042, a: 1}
   butterflyLightIntensity: 2
@@ -575,7 +575,7 @@ MonoBehaviour:
     anchor: {fileID: 352607300}
     localOffset: {x: 0, y: 1, z: 9.93}
     color: {r: 0.9924528, g: 0.9518926, b: 0.7845995, a: 1}
-    intensity: 3.6
+    intensity: 0.05
     range: 5
     seamGlow: 5.5
   - name: "D1 \u9580\u5F8C\u51492"
@@ -585,7 +585,7 @@ MonoBehaviour:
     anchor: {fileID: 352607300}
     localOffset: {x: 0, y: 1, z: 5.06}
     color: {r: 0.9924528, g: 0.9518926, b: 0.7845995, a: 1}
-    intensity: 2.95
+    intensity: 0.5
     range: 4.13
     seamGlow: 5.5
   - name: "D2 \u9580\u5F8C\u5149"
@@ -595,7 +595,7 @@ MonoBehaviour:
     anchor: {fileID: 2124095869}
     localOffset: {x: 0.00000002638399, y: 1.6601937, z: 0.38}
     color: {r: 0.48, g: 0.82, b: 1, a: 1}
-    intensity: 1.25
+    intensity: 0.5
     range: 1.65
     seamGlow: 1.8
   - name: "D3 \u9580\u5F8C\u5149"
@@ -603,9 +603,9 @@ MonoBehaviour:
     disabled: 0
     falloff: 3
     anchor: {fileID: 550388073}
-    localOffset: {x: -0.00000005960466, y: 1.4861894, z: 0.38000017}
+    localOffset: {x: -0.00000005960466, y: 1.6, z: 0.38000017}
     color: {r: 0.61698115, g: 0.9374152, b: 1, a: 1}
-    intensity: 2.48
+    intensity: 1
     range: 1.65
     seamGlow: 1.8
   - name: "D4 \u9580\u5F8C\u5149"
@@ -635,7 +635,7 @@ MonoBehaviour:
     anchor: {fileID: 352607300}
     localOffset: {x: 0, y: 1.3463722, z: 0.37999988}
     color: {r: 1, g: 0.72, b: 0.42, a: 1}
-    intensity: 0.5
+    intensity: 0.1
     range: 1.65
     seamGlow: 0
   - name: "D2 \u88DC\u5149 2"
@@ -645,7 +645,7 @@ MonoBehaviour:
     anchor: {fileID: 2124095869}
     localOffset: {x: 0, y: 2.64, z: 4.86}
     color: {r: 1, g: 0.8267067, b: 0.41960788, a: 1}
-    intensity: 8
+    intensity: 1
     range: 5
     seamGlow: 0
   - name: "D3 \u88DC\u5149 2"
@@ -655,7 +655,7 @@ MonoBehaviour:
     anchor: {fileID: 550388073}
     localOffset: {x: 0, y: 1, z: 10.98}
     color: {r: 1, g: 0.85744035, b: 0.41960788, a: 1}
-    intensity: 8
+    intensity: 0.2
     range: 5
     seamGlow: 0
   - name: "D3 \u88DC\u5149 3"
@@ -663,9 +663,9 @@ MonoBehaviour:
     disabled: 0
     falloff: 3
     anchor: {fileID: 550388073}
-    localOffset: {x: 0, y: 1, z: 5.56}
-    color: {r: 0.8055878, g: 1, b: 0.41960788, a: 1}
-    intensity: 0.76
+    localOffset: {x: 0, y: 1, z: 6.27}
+    color: {r: 0.69598556, g: 1, b: 0.41960788, a: 1}
+    intensity: 0.5
     range: 3.41
     seamGlow: 0
   - name: "D4 \u88DC\u5149 2"
@@ -2091,6 +2091,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3796c6b7661f8874fb3c68a1e51ef8b8, type: 2}
+    - target: {fileID: 6443909008385185145, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6464182407862113034, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -3493,7 +3497,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 8795070283081364906, guid: ec733221cb4fc6b418b1bdbd64411a48, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 949cab4b02b6f3741855f65f36776f3b, type: 3}
+  m_Resource: {fileID: 8300000, guid: b9583d3dcd379754fa1db252757e6117, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1

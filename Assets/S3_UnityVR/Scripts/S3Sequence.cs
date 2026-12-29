@@ -14,6 +14,10 @@ public class S3Sequence : MonoBehaviour
     Coroutine routine;
     Material original;
     bool complete;
+    public VideoClip fallbackFor;
+    public AudioClip fallbackAudio;
+    public bool ManualPlayback {get;private set;}
+    AudioSource audioClock;
     void Start(){if(playOnStart) BeginSequence();}
     public void BeginSequence(){
         if (!isActiveAndEnabled || routine!=null || !door || !screen) return;
@@ -46,8 +50,42 @@ public class S3Sequence : MonoBehaviour
             float deadline=Time.realtimeSinceStartup+30;
             while(!player.isPrepared && !complete && Time.realtimeSinceStartup<deadline)yield return null;
             if(player.isPrepared && !complete){
+                ManualPlayback=false;
                 player.Play();
+                double lastChange=Time.realtimeSinceStartupAsDouble;
+                long lastFrame=-1,lastRequest=-1;
+                double start=lastChange;
                 while(!complete){
+                    double now=Time.realtimeSinceStartupAsDouble;
+                    if(lastFrame!=player.frame){lastFrame=player.frame;lastChange=now;}
+                    if(!ManualPlayback && now-lastChange>1.5 && player.isPrepared && video==fallbackFor && fallbackAudio){
+                        // Some editor sessions stay paused after Prepare despite Play.
+                        player.Pause();
+                        if(!audioClock){
+                            audioClock=screen.gameObject.AddComponent<AudioSource>();
+                            audioClock.playOnAwake=false;
+                            audioClock.spatialBlend=0;
+                        }
+                        audioClock.clip=fallbackAudio;
+                        float pos=Mathf.Clamp((float)player.time,0,fallbackAudio.length-.05f);
+                        audioClock.time=pos;
+                        audioClock.Play();
+                        start=now-pos;
+                        ManualPlayback=true;
+                    }
+                    if(ManualPlayback){
+                        double elapsed=audioClock.isPlaying?audioClock.timeSamples/(double)fallbackAudio.frequency:now-start;
+                        if(elapsed>=video.length || now-start>video.length+1)break;
+                        long wanted=(long)(elapsed*video.frameRate);
+                        if(wanted>player.frame && wanted>lastRequest && wanted<(long)player.frameCount){
+                            lastRequest=wanted;
+                            if(player.canStep && wanted-player.frame<=3)player.StepForward();
+                            else if(player.canSetTime)player.frame=wanted;
+                        }
+                    }else if(now-lastChange>10){
+                        Debug.LogWarning("TV playback stalled, releasing Door05.");
+                        break;
+                    }
                     if(player.texture){
                         if(screen.sharedMaterial==original) screen.sharedMaterial=new Material(original);
                         screen.sharedMaterial.mainTexture=player.texture;
@@ -60,9 +98,10 @@ public class S3Sequence : MonoBehaviour
         } else yield return new WaitForSeconds(previewSeconds);
         OpenDoor();
     }
-    void Finish(VideoPlayer vp){complete=true;}
+    void Finish(VideoPlayer vp){if(!ManualPlayback)complete=true;}
     void Fail(VideoPlayer vp,string error){Debug.LogWarning(error);complete=true;}
     void ResetVideo(){
+        if(audioClock)audioClock.Stop();
         if(player)player.Stop();
         if(original && screen && screen.sharedMaterial!=original){
             var clone=screen.sharedMaterial;screen.sharedMaterial=original;Destroy(clone);
