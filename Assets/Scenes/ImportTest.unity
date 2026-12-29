@@ -127,9 +127,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 401644718377429062, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 410530108574719051, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1515878456284970196, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: m_Name
       value: S1_VR
+      objectReference: {fileID: 0}
+    - target: {fileID: 6443909008385185145, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8147653734868892917, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: m_LocalPosition.x
