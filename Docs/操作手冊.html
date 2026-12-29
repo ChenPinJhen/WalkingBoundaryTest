@@ -116,8 +116,9 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <h2 id='section-12'>5. 蝴蝶與門動畫怎麼配</h2>
 <h3 id='section-13'>S1/S2</h3>
 <p>選 S1_VR 的 <strong>S1 S2 Interaction</strong>。Flight Stops 的路點可直接在 Scene 拖，允許放到邊界或門後。觀眾觸發網格即換下一個引導點，不需要穿過實心網格去碰蝴蝶。</p>
-<p><strong>D2 門前觸發網格</strong> 跟著 D2 模型移動。選 S1_VR 可在 Scene 看見青色門框。D1 觸發後，頭顯靠近該框 0.3m 內就會顯示網格，D2 開完且頭顯仍在範圍內，蝴蝶便前往 D3。原本的右側整面網格也能觸發，兩種方式合計只推進一次、只限縮原右側牆一次。門前框僅用於引導，不改變越界藍畫面範圍。</p>
-<p>要改觸發位置，可選 S1_VR → D2 → D2 門前觸發網格，調整 Transform 或 Size。顯現距離沿用 Editable Boundary → Reveal Distance。Play 時選 S1_VR 看「D2 門前距離」和開門狀態。只移動「D2 右側路點（自行對位門模型）」會改變蝴蝶停的位置，請確認觀眾跟著蝴蝶時能走近門框或右側網格。</p>
+<p><strong>S1 初始輪廓</strong> 以原左下角為基準，從左上角順時針依序為 4.8、3、1.2、2.6、6、5.6 公尺。選 World_S1S2 → Content → S1_VR → Editable Boundary，按「回到初始預覽」，逐面查看「長度 / 高度」。D1 對應北側，D2 對應南側 6 公尺整面，D3 對應西側。D2 門前沒有額外網格，右側仍是安全邊界。</p>
+<p>Play 時在 S1 S2 Interaction 查看「D2 底邊距離」。D1 完成後，沿底邊任一處靠近至 0.3 公尺會觸發 D2。若蝴蝶停得太遠，會先飛向觀眾靠 D3 的一側，再恢復原本的引導距離。可自行拖動 D2 蝴蝶路點到門內，引導觀眾走得更深。</p>
+<p><strong>S1／S2 局部網格</strong> 在 Editable Boundary 調整 Reveal Distance（顯現與觸發距離，預設 0.3 公尺）、Reveal Radius（可見半徑，預設 0.9 公尺）、Feather Width（外圈漸淡寬度，預設 0.3 公尺）。後兩項只影響外觀。Play 時圓心跟隨頭顯投影，編輯時保留完整輪廓。</p>
 <p>每扇門另外有 <strong>ButterflyApproach（蝴蝶到此才開門）</strong>：它是門前停等點；Flight Stop 是門打開之後的目標。移門時兩者都要看。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>用途與調法</th></tr>

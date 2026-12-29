@@ -43,7 +43,15 @@ namespace WalkingExperience.Production
         [Min(0.01f)] public float revealDistance = 0.3f;
         [Min(0.05f)] public float gridSpacing = 0.25f;
         [Range(0.001f, 0.04f)] public float lineWidth = 0.008f;
+        [Tooltip("頭顯投影到網格上的可見半徑（公尺）")]
+        [Min(.05f)] public float revealRadius = .9f;
+        [Tooltip("從外緣往內漸淡的寬度（公尺）")]
+        [Min(.001f)] public float featherWidth = .3f;
         public Material gridMaterial;
+        readonly List<MeshRenderer> gridRenderers = new();
+        MaterialPropertyBlock mask;
+        static readonly int Center = Shader.PropertyToID("_GridCenter");
+        static readonly int Fade = Shader.PropertyToID("_GridFade");
         public Transform headset;
         public bool automaticShrinkOnApproach;
         public int CompletedSteps { get; private set; }
@@ -175,6 +183,16 @@ namespace WalkingExperience.Production
             {
                 var wall = walls[i];
                 bool visible = wall.active && DistanceToSolid(wall, head, CompletedSteps, solidAreas[i]) <= revealDistance;
+                if (visible && gridMaterial && gridMaterial.HasProperty(Center))
+                {
+                    mask ??= new MaterialPropertyBlock();
+                    var normal = transform.TransformDirection(wall.Inward);
+                    var origin = transform.TransformPoint(Origin(wall, CompletedSteps));
+                    var center = headset.position - normal * Vector3.Dot(headset.position - origin, normal);
+                    mask.SetVector(Center, center);
+                    mask.SetVector(Fade, new Vector4(Mathf.Max(0, revealRadius - featherWidth), revealRadius, 0, 0));
+                    gridRenderers[i].SetPropertyBlock(mask);
+                }
                 visuals[i].SetActive(visible);
                 // Stable wall IDs survive geometry rebuilds while another wall shrinks.
                 if (visible) { if (revealedWalls.Add(wall.id)) GridRevealed?.Invoke(wall.id); }
@@ -220,7 +238,9 @@ namespace WalkingExperience.Production
                 }
                 mesh.SetVertices(vertices); mesh.SetTriangles(triangles, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = gridMaterial;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = gridMaterial;
+                gridRenderers.Add(renderer);
                 go.SetActive(false); meshes.Add(mesh); visuals.Add(go);
             }
             builtSteps = CompletedSteps;
@@ -229,7 +249,7 @@ namespace WalkingExperience.Production
         {
             foreach (var v in visuals) if (v) { v.SetActive(false); Destroy(v); }
             foreach (var m in meshes) if (m) Destroy(m);
-            visuals.Clear(); meshes.Clear(); solidAreas.Clear();
+            gridRenderers.Clear(); visuals.Clear(); meshes.Clear(); solidAreas.Clear();
         }
         void OnDestroy() { if (Application.isPlaying) Release(); }
         void OnValidate()

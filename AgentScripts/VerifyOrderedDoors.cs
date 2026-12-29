@@ -70,9 +70,35 @@ public static class VerifyOrderedDoors
             for(int i=0;i<3;i++){
                 await Until(()=>s.doors[i].IsOpen,"D"+(i+1)+" opening");
                 var wall=b.walls.Single(w=>w.id==s.contactWallIds[i]);var p=b.Origin(wall,b.CompletedSteps)+wall.Along*wall.Length*.5f+Vector3.up*1.6f;
+                if(i==1){
+                    Check(!s.gates.gates[1].Find("D2 門前觸發網格"),"duplicate grid");
+                    float[] lens={4.8f,3,1.2f,2.6f,6,5.6f};
+                    for(int k=0;k<6;k++){
+                        var side=b.walls[k];
+                        Check(Mathf.Abs(b.transform.TransformVector(side.b-side.a).magnitude-lens[k])<.001f && side.b==b.walls[(k+1)%6].a,"wall "+k);
+                    }
+                    Check(wall==b.walls[4] && b.steps[1].wallId==wall.id,"D2 binding");
+                    foreach(var pos in new[]{new Vector3(1.8f,1.6f,1f),s.flightStops[1].position,new Vector3(.87f,1.6f,-1.2f),new Vector3(.87f,1.6f,-2.19f)}){
+                        probe.transform.position=b.transform.TransformPoint(pos);await Frames();Check(s.Contacts==1,"early D2 "+pos);
+                    }
+                    p.x=.87f;
+                }
                 probe.transform.position=b.transform.TransformPoint(p+wall.Inward*.29f);await Frames();Check(s.Contacts==i+1,"S1 contact "+i);Lights(i+2);
+                if(i==1){
+                    var r=b.transform.Find("網格_"+wall.name).GetComponent<MeshRenderer>();
+                    var block=new MaterialPropertyBlock();
+                    for(int k=0;k<2;k++){
+                        r.GetPropertyBlock(block);
+                        Check(r.gameObject.activeSelf && r.sharedMaterial.shader.isSupported && !ShaderUtil.ShaderHasError(r.sharedMaterial.shader),"renderer");
+                        Check(Vector3.Distance(block.GetVector("_GridCenter"),b.transform.TransformPoint(p))<.001f,"center");
+                        Check(Vector4.Distance(block.GetVector("_GridFade"),new Vector4(.6f,.9f,0,0))<.001f,"feather");
+                        p.x-=.4f;probe.transform.position=b.transform.TransformPoint(p+wall.Inward*.21f);await Frames();
+                    }
+                    Check(b.HiddenStepPending && b.CompletedSteps==1,"premature shrink");
+                }
                 probe.transform.position=b.transform.TransformPoint(p+wall.Inward*.7f);await Frames();
             }
+            Check(Mathf.Abs(b.Origin(b.walls[4],b.CompletedSteps).z+2.35f)<.001f,"D2 shrink");
             await Until(()=>d4.gameObject.activeInHierarchy,"D4 visibility");
             Check(Quaternion.Angle(leaf.localRotation,Quaternion.identity)<5,"D4 does not start closed");
             await Until(()=>d4.Started,"Butterfly reaches D4");
@@ -107,5 +133,3 @@ public static class VerifyOrderedDoors
         }finally{flow.headset=realHead;if(b)b.headset=realHead;foreach(var x in UnityEngine.Object.FindObjectsByType<S3Experience>(FindObjectsInactive.Include,FindObjectsSortMode.None))x.headset=realHead;UnityEngine.Object.Destroy(probe);}
     }
 }
-
-

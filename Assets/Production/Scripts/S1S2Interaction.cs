@@ -10,18 +10,6 @@ namespace WalkingExperience.Production
         public EditableBoundary boundary;
         public S1Gates gates;
         public Transform butterfly;
-        [Tooltip("D2 門前補充網格。D2 開完後，靠近門口或原右側網格都可前往 D3。")]
-        public S3GridPlane d2DoorGrid;
-        public bool AtD2Door => d2DoorGrid && d2DoorGrid.isActiveAndEnabled && d2DoorGrid.available &&
-            boundary && boundary.headset && d2DoorGrid.DistanceToSolid(boundary.headset.position)<=boundary.revealDistance;
-        void UpdateDoorGrid()
-        {
-            if(!d2DoorGrid)return;
-            d2DoorGrid.headset=boundary.headset;
-            d2DoorGrid.revealDistance=boundary.revealDistance;
-            bool active=!InCorridor && (Contacts==1 || (Contacts==2 && d2DoorGrid.Visible));
-            if(active!=d2DoorGrid.available)d2DoorGrid.SetAvailable(active);
-        }
         public string[] contactWallIds = new string[3];
         public string[] explorationWallIds = Array.Empty<string>();
         public string[] corridorWallIds = Array.Empty<string>();
@@ -41,8 +29,10 @@ namespace WalkingExperience.Production
         public bool IsTravelling { get; private set; }
         Vector3 flight;
         bool initialized;
+        Vector3? d2ReturnPoint;
         void OnEnable()
         {
+            d2ReturnPoint = null;
             Contacts = GuideIndex = 0; InCorridor = TVTriggered = initialized = false;
             if (boundary) { boundary.automaticShrinkOnApproach = false; boundary.ResetSteps(); boundary.DoorCrossed += Crossed; }
             SetPhase(false);
@@ -68,17 +58,16 @@ namespace WalkingExperience.Production
         }
         void Update()
         {
+            int previousContacts = Contacts;
             IsTravelling = false;
             if (!boundary || !boundary.headset) return;
             Vector3 head = boundary.transform.InverseTransformPoint(boundary.headset.position);
-            UpdateDoorGrid();
             if (!boundary.HiddenStepPending && boundary.CompletedSteps >= Contacts)
             {
                 if (!InCorridor && Contacts < contactWallIds.Length)
                 {
                     var wall = boundary.walls.Find(w => w.id == contactWallIds[Contacts]);
-                    bool atDoor=Contacts==1 && AtD2Door && doors.Length>1 && doors[1] && doors[1].IsOpen;
-                    if (wall != null && (atDoor || boundary.DistanceToSolid(wall, head, boundary.CompletedSteps) <= boundary.revealDistance) && boundary.QueueHiddenStep())
+                    if (wall != null && boundary.DistanceToSolid(wall, head, boundary.CompletedSteps) <= boundary.revealDistance && boundary.QueueHiddenStep())
                     { Contacts++; GuideIndex = Mathf.Min(Contacts, flightStops.Length - 1); if (Contacts == 3) SetPhase(false); }
                 }
                 else if (InCorridor && !TVTriggered)
@@ -94,8 +83,23 @@ namespace WalkingExperience.Production
             if (!initialized) { flight = transform.InverseTransformPoint(boundary.headset.position); flight.y = target.y; initialized = true; }
             Vector3 participant = transform.InverseTransformPoint(boundary.headset.position);
             float Distance(Vector3 a, Vector3 b) { a.y=b.y=0f; return Vector3.Distance(a,b); }
+            // The south edge can be farther from the authored D2 stop than the lead limit.
+            // Rejoin the viewer once on the D3 side before resuming normal pacing.
+            if (previousContacts == 1 && Contacts == 2 && Distance(flight,participant) >= maximumLead)
+            {
+                Vector3 eye = participant;
+                eye.y = target.y;
+                d2ReturnPoint = Vector3.MoveTowards(eye, target, maximumLead * .6f);
+            }
+            if (d2ReturnPoint.HasValue)
+            {
+                if (Contacts != 2 || Distance(flight,d2ReturnPoint.Value) < .05f ||
+                    Distance(participant,target) < Distance(participant,d2ReturnPoint.Value))
+                    d2ReturnPoint = null;
+                else target = d2ReturnPoint.Value;
+            }
             Vector3 beforeFlight = flight;
-            if (Distance(flight,participant) < maximumLead || Distance(target,participant) < Distance(flight,participant))
+            if (d2ReturnPoint.HasValue || Distance(flight,participant) < maximumLead || Distance(target,participant) < Distance(flight,participant))
                 flight = Vector3.MoveTowards(flight,target,speed*Time.deltaTime);
             IsTravelling = (flight-beforeFlight).sqrMagnitude > 0.00000001f;
             Vector3 move = target-flight; move.y=0;

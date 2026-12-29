@@ -25,15 +25,16 @@ public static class ConfigureS1S2
             var g=root.GetComponent<S1Gates>();
             EditableBoundary.Wall Wall(string name,Vector3 a,Vector3 end)
             {var w=new EditableBoundary.Wall{name=name,a=a,b=end};b.walls.Add(w);return w;}
-            const float left=-2.86f,top=2.24f,right=4f,bottom=-2.5f,notch=1.8f,zNotch=-0.55f;
+            const float left=-2.86f,top=3.1f,right=4f,s1Right=3.14f,bottom=-2.5f,notch=1.94f,zNotch=0.1f;
+            b.gridMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Production/Materials/S1S2LocalGrid.mat");
             var s1=new[]{
                 Wall("S1 D1 完整北側",new(left,0,top),new(notch,0,top)),
-                Wall("S1 D2 完整右側（模型待自行對位）",new(notch,0,top),new(notch,0,zNotch)),
-                Wall("S1 缺角橫邊",new(notch,0,zNotch),new(right,0,zNotch)),
-                Wall("S1 原始最右側／S2 底部基準",new(right,0,zNotch),new(right,0,bottom)),
-                Wall("S1 完整南側",new(right,0,bottom),new(left,0,bottom)),
+                Wall("S1 右上直邊",new(notch,0,top),new(notch,0,zNotch)),
+                Wall("S1 缺角橫邊",new(notch,0,zNotch),new(s1Right,0,zNotch)),
+                Wall("S1 右下直邊",new(s1Right,0,zNotch),new(s1Right,0,bottom)),
+                Wall("S1 D2 完整南側",new(s1Right,0,bottom),new(left,0,bottom)),
                 Wall("S1 D3 完整西側",new(left,0,bottom),new(left,0,top))};
-            var contacts=new[]{s1[0],s1[1],s1[5]};
+            var contacts=new[]{s1[0],s1[4],s1[5]};
             foreach(var w in contacts)b.steps.Add(new EditableBoundary.ShrinkStep{name=w.name+" 隱藏後內縮 0.15m",wallId=w.id});
             Vector3 entry=g.gates[3].position;entry.y=0;
             var d4=Wall("D4 穿門判定",new(entry.x,0,-2.45f),new(entry.x,0,-0.65f));
@@ -44,7 +45,7 @@ public static class ConfigureS1S2
                 Wall("S2 走廊內側南牆",new(1.8f,0,-2.42f),new(entry.x,0,-2.42f)),
                 Wall("S2 小房間內側北牆",new(1.8f,0,0.07f),new(right,0,0.07f)),
                 Wall("S2 小房間內側南牆",new(right,0,-2.47f),new(1.8f,0,-2.47f)),
-                Wall("S2 TV 底部（S1 初始最右側）",new(right,0,0.07f),new(right,0,-2.47f)),
+                Wall("S2 TV 底部",new(right,0,0.07f),new(right,0,-2.47f)),
                 Wall("S2 後端（S1 初始最左側）",new(left,0,-2.42f),new(left,0,-0.68f)),
                 Wall("S2 小房間入口北側接縫",new(1.8f,0,-0.68f),new(1.8f,0,0.07f)),
                 Wall("S2 小房間入口南側接縫",new(1.8f,0,-2.47f),new(1.8f,0,-2.42f))};
