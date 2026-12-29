@@ -10,6 +10,18 @@ namespace WalkingExperience.Production
         public EditableBoundary boundary;
         public S1Gates gates;
         public Transform butterfly;
+        [Tooltip("D2 門前補充網格。D2 開完後，靠近門口或原右側網格都可前往 D3。")]
+        public S3GridPlane d2DoorGrid;
+        public bool AtD2Door => d2DoorGrid && d2DoorGrid.isActiveAndEnabled && d2DoorGrid.available &&
+            boundary && boundary.headset && d2DoorGrid.DistanceToSolid(boundary.headset.position)<=boundary.revealDistance;
+        void UpdateDoorGrid()
+        {
+            if(!d2DoorGrid)return;
+            d2DoorGrid.headset=boundary.headset;
+            d2DoorGrid.revealDistance=boundary.revealDistance;
+            bool active=!InCorridor && (Contacts==1 || (Contacts==2 && d2DoorGrid.Visible));
+            if(active!=d2DoorGrid.available)d2DoorGrid.SetAvailable(active);
+        }
         public string[] contactWallIds = new string[3];
         public string[] explorationWallIds = Array.Empty<string>();
         public string[] corridorWallIds = Array.Empty<string>();
@@ -56,12 +68,14 @@ namespace WalkingExperience.Production
             IsTravelling = false;
             if (!boundary || !boundary.headset) return;
             Vector3 head = boundary.transform.InverseTransformPoint(boundary.headset.position);
+            UpdateDoorGrid();
             if (!boundary.HiddenStepPending && boundary.CompletedSteps >= Contacts)
             {
                 if (!InCorridor && Contacts < contactWallIds.Length)
                 {
                     var wall = boundary.walls.Find(w => w.id == contactWallIds[Contacts]);
-                    if (wall != null && boundary.DistanceToSolid(wall, head, boundary.CompletedSteps) <= boundary.revealDistance && boundary.QueueHiddenStep())
+                    bool atDoor=Contacts==1 && AtD2Door && doors.Length>1 && doors[1] && doors[1].IsOpen;
+                    if (wall != null && (atDoor || boundary.DistanceToSolid(wall, head, boundary.CompletedSteps) <= boundary.revealDistance) && boundary.QueueHiddenStep())
                     { Contacts++; GuideIndex = Mathf.Min(Contacts, flightStops.Length - 1); if (Contacts == 3) SetPhase(false); }
                 }
                 else if (InCorridor && !TVTriggered)

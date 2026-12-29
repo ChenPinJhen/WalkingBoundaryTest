@@ -31,6 +31,7 @@ namespace WalkingExperience.Production
             if (boundarySource) boundarySource.Stop();
             subscribedBoundary = interaction ? interaction.boundary : null;
             if (subscribedBoundary) subscribedBoundary.GridRevealed += PlayBoundary;
+            if(interaction && interaction.d2DoorGrid)interaction.d2DoorGrid.Revealed+=PlayDoorGrid;
             StartMetro();
         }
         void SwitchBackground()
@@ -46,6 +47,7 @@ namespace WalkingExperience.Production
             if (!metroSource.isPlaying) metroSource.Play();
             MetroStarted = true;
         }
+        void PlayDoorGrid(S3GridPlane grid)=>PlayBoundary(grid.name);
         void PlayBoundary(string wallId)
         {
             if (boundarySource && boundarySource.isActiveAndEnabled && boundarySource.clip)
@@ -73,6 +75,7 @@ namespace WalkingExperience.Production
             if(s1Background)s1Background.Stop();
             if(s2Background)s2Background.Stop();
             if (subscribedBoundary) subscribedBoundary.GridRevealed -= PlayBoundary;
+            if(interaction && interaction.d2DoorGrid)interaction.d2DoorGrid.Revealed-=PlayDoorGrid;
             subscribedBoundary = null;
             if (boundarySource) boundarySource.Stop();
             if (butterflySource) { butterflySource.Stop(); butterflySource.volume = butterflyGain; }

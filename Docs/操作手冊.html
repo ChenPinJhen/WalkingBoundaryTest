@@ -115,6 +115,8 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <h2 id='section-12'>5. 蝴蝶與門動畫怎麼配</h2>
 <h3 id='section-13'>S1/S2</h3>
 <p>選 S1_VR 的 <strong>S1 S2 Interaction</strong>。Flight Stops 的路點可直接在 Scene 拖，允許放到邊界或門後。觀眾觸發網格即換下一個引導點，不需要穿過實心網格去碰蝴蝶。</p>
+<p><strong>D2 門前觸發網格</strong> 跟著 D2 模型移動。選 S1_VR 可在 Scene 看見青色門框。D1 觸發後，頭顯靠近該框 0.3m 內就會顯示網格，D2 開完且頭顯仍在範圍內，蝴蝶便前往 D3。原本的右側整面網格也能觸發，兩種方式合計只推進一次、只限縮原右側牆一次。門前框僅用於引導，不改變越界藍畫面範圍。</p>
+<p>要改觸發位置，可選 S1_VR → D2 → D2 門前觸發網格，調整 Transform 或 Size。顯現距離沿用 Editable Boundary → Reveal Distance。Play 時選 S1_VR 看「D2 門前距離」和開門狀態。只移動「D2 右側路點（自行對位門模型）」會改變蝴蝶停的位置，請確認觀眾跟著蝴蝶時能走近門框或右側網格。</p>
 <p>每扇門另外有 <strong>ButterflyApproach（蝴蝶到此才開門）</strong>：它是門前停等點；Flight Stop 是門打開之後的目標。移門時兩者都要看。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>用途與調法</th></tr>

@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 1.2
   m_LinearFogEnd: 4.5
-  m_AmbientSkyColor: {r: 0.0036000002, g: 0.0048, b: 0.0074400003, a: 0.012}
+  m_AmbientSkyColor: {r: 0.0032150939, g: 0.0006490849, b: 0.00083684153, a: 0.012}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -2180,9 +2180,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.45, g: 0.85, b: 1, a: 1}
-  m_Intensity: 1.6
-  m_Range: 2.3
+  m_Color: {r: 0.6251406, g: 0.97735846, b: 0.9698109, a: 1}
+  m_Intensity: 2.85
+  m_Range: 2.35
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -4200,7 +4200,7 @@ Transform:
   m_GameObject: {fileID: 849583776}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1.11, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7951,7 +7951,7 @@ MonoBehaviour:
   entry: {fileID: 314276585}
   transitionAnchor: {fileID: 637254592}
   skybox: {fileID: 2100000, guid: e753147a67f7bf449b55e0eab124a380, type: 2}
-  ambient: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  ambient: {r: 0.3962264, g: 0.3730509, b: 0.3730509, a: 1}
   atmosphere: {fileID: 1089383265}
 --- !u!4 &961394096
 Transform:
@@ -8434,7 +8434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Atmosphere
   worldBrightness: 0.012
-  ambientTint: {r: 0.3, g: 0.4, b: 0.62, a: 1}
+  ambientTint: {r: 0.2679245, g: 0.05409041, b: 0.06973679, a: 1}
   backgroundBrightness: 0.002
   modelGridBrightness: 0.02
   mainLightIntensity: 0
@@ -8442,13 +8442,13 @@ MonoBehaviour:
   fogColor: {r: 0.004, g: 0.007, b: 0.012, a: 1}
   fogStart: 1.2
   fogEnd: 4.5
-  emissionMultiplier: 0.3
-  emissionTint: {r: 0.5, g: 0.85, b: 1, a: 1}
-  butterflyLightColor: {r: 0.45, g: 0.85, b: 1, a: 1}
-  butterflyLightIntensity: 1.6
-  butterflyLightRange: 2.3
-  portalLightStrength: 3
-  butterflyFalloffPower: 2.5
+  emissionMultiplier: 1.25
+  emissionTint: {r: 1, g: 0.93351656, b: 0.6622641, a: 1}
+  butterflyLightColor: {r: 0.6251406, g: 0.97735846, b: 0.9698109, a: 1}
+  butterflyLightIntensity: 2.85
+  butterflyLightRange: 2.35
+  portalLightStrength: 2.51
+  butterflyFalloffPower: 2.64
   butterflyLightWrap: 0.08
   bloomEnabled: 1
   bloomIntensity: 0.25
@@ -8554,7 +8554,7 @@ MonoBehaviour:
   minimumFloorLift: 0.25
   rotatedRoomHeight: 1.4
   headClearance: 0.12
-  crouchHeadHeight: 1.2
+  crouchHeadHeight: 1.3
   openingMargin: 0.03
   door06Grid: {fileID: 600216471}
   door07Grid: {fileID: 2100289446}
@@ -10930,7 +10930,7 @@ Transform:
   m_GameObject: {fileID: 1569412649}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1.017, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

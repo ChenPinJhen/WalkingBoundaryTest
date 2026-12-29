@@ -808,7 +808,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -1087,6 +1087,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 2cef1265e61b13f4bad596e892a5c756, type: 2}
+    - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      propertyPath: d2DoorGrid
+      value: 
+      objectReference: {fileID: 1531146533}
     - target: {fileID: 525927143093012284, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: doors.Array.size
       value: 5
@@ -2517,6 +2521,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4284747661465728467, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1638233690}
+    - targetCorrespondingSourceObject: {fileID: 4284747661465728467, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531146534}
     - targetCorrespondingSourceObject: {fileID: 7763552182048797345, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       insertIndex: -1
       addedObject: {fileID: 382797806}
@@ -3839,6 +3846,60 @@ Transform:
   - {fileID: 945165001}
   - {fileID: 252704622}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1531146532
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1531146534}
+  - component: {fileID: 1531146533}
+  m_Layer: 0
+  m_Name: "D2 \u9580\u524D\u89F8\u767C\u7DB2\u683C"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1531146533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531146532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d159696f78e6c34fba38211e1e6bbda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S3GridPlane
+  size: {x: 1.648, y: 2.05}
+  hasOpening: 0
+  openingCenter: {x: 0, y: 0}
+  openingSize: {x: 1, y: 1.2}
+  revealDistance: 0.3
+  spacing: 0.25
+  lineWidth: 0.008
+  gridMaterial: {fileID: 2100000, guid: 45c08806db74cc24ca12e06f0224aff2, type: 2}
+  headset: {fileID: 0}
+  available: 0
+--- !u!4 &1531146534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531146532}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.025, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2124095869}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1556191443 stripped
 GameObject:
