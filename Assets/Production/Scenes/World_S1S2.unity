@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 1
+  m_Fog: 0
   m_FogColor: {r: 0.13962269, g: 0.07244573, b: 0.1066827, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
@@ -536,14 +536,14 @@ MonoBehaviour:
   backgroundBrightness: 0.006
   modelGridBrightness: 0.052
   mainLightIntensity: 0
-  fogEnabled: 1
+  fogEnabled: 0
   fogColor: {r: 0.13962269, g: 0.07244573, b: 0.1066827, a: 1}
   fogStart: 1.2
   fogEnd: 10
   emissionMultiplier: 1
   emissionTint: {r: 0.8509804, g: 0.9967796, b: 1, a: 1}
   butterflyLightColor: {r: 1, g: 0.87707436, b: 0.45098042, a: 1}
-  butterflyLightIntensity: 2
+  butterflyLightIntensity: 1
   butterflyLightRange: 2.6
   portalLightStrength: 3
   butterflyFalloffPower: 2
@@ -2189,7 +2189,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7179128049463041013, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: m_Intensity
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7181530844278506874, guid: 1f38d1c6d0a63e940b709e1a6367fd01, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

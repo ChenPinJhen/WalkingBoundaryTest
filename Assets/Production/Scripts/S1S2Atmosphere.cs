@@ -81,9 +81,12 @@ namespace WalkingExperience.Production
             block.SetVector("_S1Butterfly",new Vector4(guide.x,guide.y,guide.z,butterflyLightRange));
             block.SetVector("_S1ButterflyColor",butterflyLightColor.linear*(butterflyLightIntensity*portalLightStrength));
         }
+        S1S2Interaction guidance;
+        int GuideDoor => Application.isPlaying && guidance ? guidance.LitDoor : 0;
         int PackDoors()
         {
             // Pack enabled lights contiguously. Portal surfaces only sample their own group.
+            int active=GuideDoor;
             int count=0;
             for(int group=0;group<5;group++)
             {
@@ -92,6 +95,7 @@ namespace WalkingExperience.Production
                 foreach(var d in doorLights)
                 {
                     if(d==null || !d.anchor || (d.slot>=5?d.slot-5:d.slot)!=group)continue;
+                    if(active!=0 && d.slot<5 && active!=group+1)continue;
                     if(d.slot==6)Shader.SetGlobalMatrix("_Frame6",d.anchor.worldToLocalMatrix);
                     if(d.slot==7)Shader.SetGlobalMatrix("_Frame7",d.anchor.worldToLocalMatrix);
                     if(d.disabled || !d.anchor.gameObject.activeInHierarchy || d.intensity<=0)continue;
@@ -115,6 +119,7 @@ namespace WalkingExperience.Production
             Shader.SetGlobalVectorArray("_DoorGroups",groups);
             Shader.SetGlobalVectorArray("_DoorLeaks",leaks);
             Shader.SetGlobalInt("_DoorLightCount",count);
+            Shader.SetGlobalFloat("_GuideDoor",GuideDoor);
         }
         VolumeProfile transientProfile;
         Bloom bloom;
@@ -128,7 +133,7 @@ namespace WalkingExperience.Production
         readonly List<EmissionSlot> emissionSlots = new();
         Color appliedEmission = new(-1f, -1f, -1f, -1f);
 
-        void OnEnable() { Apply(); }
+        void OnEnable() { guidance=GetComponentInChildren<S1S2Interaction>(true); Apply(); }
         void LateUpdate() { Apply(); }
         void OnValidate() { fogEnd = Mathf.Max(fogStart + 0.1f, fogEnd); }
 

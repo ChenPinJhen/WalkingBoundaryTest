@@ -6,10 +6,10 @@ namespace WalkingExperience.Production
     [AddComponentMenu("Walking Experience/Production Thumbstick Move")]
     public sealed class ProductionThumbstickMove : MonoBehaviour
     {
-        public enum StickHand { Left, Right }
+        public enum StickHand { Left, Right, Both }
         [Header("手把蘑菇頭移動")]
         public bool movementEnabled = true;
-        public StickHand hand = StickHand.Left;
+        public StickHand hand = StickHand.Both;
         [Min(0f), Tooltip("每秒移動幾公尺。")]
         public float speed = .8f;
         [Range(0f,.9f), Tooltip("忽略搖桿中央的小幅偏移。")]
@@ -20,9 +20,19 @@ namespace WalkingExperience.Production
 
         void Update()
         {
-            var controller=hand==StickHand.Left?OVRInput.Controller.LTouch:OVRInput.Controller.RTouch;
-            if(!OVRInput.IsControllerConnected(controller))return;
-            Move(OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick,controller),Time.deltaTime);
+            if(!movementEnabled)return;
+            MoveSticks(ReadStick(OVRInput.Controller.LTouch),ReadStick(OVRInput.Controller.RTouch),Time.deltaTime);
+        }
+        static Vector2 ReadStick(OVRInput.Controller controller)
+        {
+            return OVRInput.IsControllerConnected(controller)
+                ? OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick,controller) : Vector2.zero;
+        }
+        public void MoveSticks(Vector2 left,Vector2 right,float deltaTime)
+        {
+            // One move per frame. The stronger stick wins, with left as tie breaker.
+            bool useRight=hand==StickHand.Right || (hand==StickHand.Both && right.sqrMagnitude>left.sqrMagnitude);
+            Move(useRight?right:left,deltaTime);
         }
         public void Move(Vector2 axis,float deltaTime)
         {

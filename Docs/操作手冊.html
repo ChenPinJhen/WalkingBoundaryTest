@@ -18,12 +18,12 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <a href='#section-18'>7. S3 房間旋轉與蹲洞</a>
 <a href='#section-23'>8. S3 網格與洞口怎麼編</a>
 <a href='#section-24'>9. 暗場、霧、蝴蝶亮度與輪廓</a>
-<a href='#section-28'>10. 聲音、空間音訊與頭顯輸出</a>
-<a href='#section-30'>11. 越界全藍與換場</a>
-<a href='#section-31'>12. 常見問題與排查順序</a>
-<a href='#section-32'>13. 每次大改後怎麼驗收</a>
-<a href='#section-33'>14. 這一版備份與取回方式</a>
-<a href='#section-34'>15. 延伸說明</a>
+<a href='#section-29'>10. 聲音、空間音訊與頭顯輸出</a>
+<a href='#section-31'>11. 越界全藍與換場</a>
+<a href='#section-32'>12. 常見問題與排查順序</a>
+<a href='#section-33'>13. 每次大改後怎麼驗收</a>
+<a href='#section-34'>14. 這一版備份與取回方式</a>
+<a href='#section-35'>15. 延伸說明</a>
 </nav><main><div class="topbar"><button onclick="window.print()">列印／另存 PDF</button><span>Ctrl + F 搜尋參數名稱；左側點選章節。</span></div><h1 id='section-1'>WalkingBoundaryTest 製作版操作手冊</h1>
 <p>更新：2026-12-28。適用專案：<code>E:\VRProjects\WalkingBoundaryTest</code>，Unity 6000.3.15f1。</p>
 <p>這份手冊依目前已接好的製作版整理。舊 TestData、ImportTest 留作對照；正式修改以 Production 場景為主。數值範例是這版的參考值，若你後來改過，以 Inspector 現值為準。</p>
@@ -41,8 +41,8 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p><code>ProductionCore</code> 放常駐頭顯 Rig、換場與越界畫面；<code>World_S1S2</code> 放 S1/S2；<code>World_S3</code> 放粉色時鐘走廊與走牆，World_S4 放第一間粉色房間。<code>World_Building</code> 放美援大樓換場測試內容。各內容 Scene 不需要再放一套 XR Rig。</p>
 <p><strong>Play 預設從 S1 開始，即使你編輯時開的是 S3。</strong> 想單測 S3，Play 後再用 Core 的章節按鈕切到 S3；再用 S3 Experience 的測試按鈕跳到走牆階段。</p>
 <h3 id='section-3'>手把蘑菇頭原地移動</h3>
-<p>在頭顯中用<strong>左手搖桿</strong>前後左右移動；方向依頭部視線的水平朝向，抬頭低頭不會上下飛。真實走路仍可同時使用。</p>
-<p>停止 Play，選 <code>ProductionCore &gt; XR Rig（常駐）</code> 的 <strong>Production Thumbstick Move</strong>：Movement Enabled 開關功能、Hand 選左右手、Speed 參考 <strong>0.8m/s</strong>、Dead Zone 參考 <strong>0.15</strong>。中央偏移小於死區會忽略；需要純實體行走時關 Movement Enabled。換場中會暫停搖桿移動。</p>
+<p>預設 Hand 為 <strong>Both</strong>，左右手任一搖桿都可移動。同時推時取推幅較大的一支，推幅相同時採用左手，速度不疊加；方向依頭部視線的水平朝向，抬頭低頭不會上下飛。真實走路仍可同時使用。</p>
+<p>停止 Play，選 <code>ProductionCore &gt; XR Rig（常駐）</code> 的 <strong>Production Thumbstick Move</strong>：Movement Enabled 開關功能、Hand 選 Both、Left 或 Right、Speed 參考 <strong>0.8m/s</strong>、Dead Zone 參考 <strong>0.15</strong>。中央偏移小於死區會忽略；需要純實體行走時關 Movement Enabled。換場中會暫停搖桿移動。</p>
 <p>它平移常駐 Rig 根物件，不覆寫 CenterEyeAnchor／TrackingSpace 的追蹤姿勢，不新增搖桿轉向。網格觸發、走牆進度與越界全藍仍依目前視點運作，所以也可用來原地測流程；它不新增實體牆碰撞。</p>
 <h2 id='section-4'>2. 修改前後的固定習慣</h2>
 <ol>
@@ -59,7 +59,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </thead><tbody>
 <tr><td>圓形草地又出現方形外角</td><td>Production/Materials/S1S2Atmosphere/M054 → Cutout</td><td>現為 0.4，不能設 0；原貼圖透明 Alpha 保留</td></tr>
 <tr><td>白房側牆網格變點</td><td>S1AtmosphereDoor Shader 的牆面網格計算</td><td>本版已改沿表面二維格線，M045 的 Grid 保持 1</td></tr>
-<tr><td>手把原地移動快慢／開關</td><td>Core → XR Rig → Production Thumbstick Move</td><td>Speed／Movement Enabled；Hand 可換左右手</td></tr>
+<tr><td>手把原地移動快慢／開關</td><td>Core → XR Rig → Production Thumbstick Move</td><td>Speed／Movement Enabled；Hand 可選雙手或指定單手</td></tr>
 <tr><td>S1 出生位置</td><td>World_S1S2 → EntryAnchor</td><td>本版約（-2.36, 0, -2），在通道左側開放區</td></tr>
 <tr><td>S1/S2 一整面網格的位置、長度</td><td>S1_VR → Editable Boundary → Scene 編輯網格</td><td>Scene 拖端點／中央控制柄</td></tr>
 <tr><td>S1/S2 門洞位置、大小</td><td>同上 → Scene 編輯門洞</td><td>拖青色缺口的位置、寬、高</td></tr>
@@ -207,7 +207,10 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </ol>
 <p>素材原天花板洞口約 X 1.2m、Z 1m，轉完約 <strong>1m 寬、1.2m 高</strong>。修改網格洞口不會擴大模型的實際洞口；要一起修改模型才會一致。Scene 的藍色 5&#215;6m 框只是實體範圍參考，不會替你自動對位場地。</p>
 <h2 id='section-24'>9. 暗場、霧、蝴蝶亮度與輪廓</h2>
-<h3 id='section-25'>每扇門的光</h3>
+<h3 id='section-25'>S1、S2 門燈依進度點亮</h3>
+<p>選 World_S1S2 → Content → S1_VR → S1 S2 Interaction，勾選 Sequential Door Lights。Play 時起點亮 D1，依序觸發 D1、D2、D3 網格後切到下一扇，穿過已開啟的 D4 才切到 D5。每次只啟用目標門設定的燈，上一扇同步熄燈。提前靠近其他門不會跳關。Inspector 顯示「目前門燈」。</p>
+<p>停止 Play 時可編輯所有門燈。取消 Sequential Door Lights 可恢復所有可見門同時照明。此設定不改變 S3、蝴蝶照明或各門音效。</p>
+<h3 id='section-26'>每扇門的光</h3>
 <p>停止 Play，在 World_S1S2 → Content，或 World_S3 → Content — S3互動與參數，找到 S1S2 Atmosphere → Door Lights。展開對應門名，改好後儲存場景。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>調整方式</th></tr>
@@ -250,7 +253,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 </tbody></table></div>
 <p>建議依序調底光 → 蝴蝶本體 → 照地面的燈 → 霧 → Bloom。不要只拉高 Bloom，否則輪廓容易糊掉。霧是距離霧，並非體積光束。蝴蝶燈沒有陰影遮擋，薄牆另一側可能也被照亮。</p>
 <p>本版另用 <code>Production/Materials/ButterflyNightSky.mat</code>，Exposure = <strong>0.01</strong>；兩章 Production Stage 的 Skybox 指向這份副本。想調真正天空亮度，點這個材質的 Exposure；Background Brightness 控制的是場景中自訂材質的背景表面。原 Sky1 沒改。</p>
-<h3 id='section-26'>想讓光影更有層次，可以依這個順序做</h3>
+<h3 id='section-27'>想讓光影更有層次，可以依這個順序做</h3>
 <ol>
 <li><strong>先用已完成的局部光與明暗轉折。</strong> 減少 World Brightness、縮小 Light Range、增加 Falloff Power；Light Wrap 約 0.05～0.15 可保留形體而不把暗面全部補亮。這些形狀參數目前作用於自訂場景材質，URP Lit 材質仍使用 Unity Point Light 的光照曲線。</li>
 <li><strong>補門框、牆角與接觸處 AO。</strong> 建議烘焙 AO 貼圖／頂點遮蔽，讓接縫與凹陷有深度；它能跟著模型旋轉。不要把移動蝴蝶的直接光整個烘死。現有程序網格 Shader 需在產生網格顏色後接 AO，不能只把一張 AO 圖拖到未支援的欄位。</li>
@@ -262,11 +265,11 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <figure><img src='images/Grass-Alpha-Fixed.png' alt='草地透明裁切測試，洋紅底是檢查透明區的背景，不是正式場景' /><figcaption>草地透明裁切測試，洋紅底是檢查透明區的背景，不是正式場景</figcaption></figure>
 <figure><img src='images/WhiteRoom-Grid-Fixed.png' alt='白房格線檢查，暫用亮光確認側牆連續格線；實際亮度使用暗場參數' /><figcaption>白房格線檢查，暫用亮光確認側牆連續格線；實際亮度使用暗場參數</figcaption></figure>
 <p>Scene 與 Game 明暗不同時，先查 Scene 的 Effects／Fog／Post Processing 預覽；只有 Game 沒光暈時再查相機 Post Processing、Volume Layer 與 Bloom 開關。正式效果仍以頭顯為準。日常從 Atmosphere 調，不必直接改它產生的臨時 Volume Profile。</p>
-<h3 id='section-27'>為什麼這次蝴蝶輪廓修好了</h3>
+<h3 id='section-28'>為什麼這次蝴蝶輪廓修好了</h3>
 <p>舊發光材質的 Base Map、Emission Map 空白，翅膀成為整片白色幾何形狀。現在使用 <code>Assets/Production/Materials/Butterfly/ButterflyTexturedGlow0～3.mat</code>，補回 ImportTest 使用的圖集、Alpha Clipping（Threshold 0.4）、雙面顯示，Emission Map 也使用同一張翅膀圖。既有飛行動畫、路線和點光源保留。</p>
 <p>若要自己換外觀：點蝴蝶 Renderer 的材質，確認 Base Map、Emission Map 都有圖，Alpha Clipping 開啟，Render Face 為 Both。Threshold 越高裁得越多；先微調並看兩面。共用材質的改動會同時影響 S1S2 與 S3；若只要改一章，先複製材質，再只指定給該章 Renderer。</p>
 <figure><img src='images/S3-Butterfly-Repaired.png' alt='S3 蝴蝶修復後的 Editor 相機示意' /><figcaption>S3 蝴蝶修復後的 Editor 相機示意</figcaption></figure>
-<h2 id='section-28'>10. 聲音、空間音訊與頭顯輸出</h2>
+<h2 id='section-29'>10. 聲音、空間音訊與頭顯輸出</h2>
 <div class="table-scroll"><table><thead>
 <tr><th>聲音</th><th>目前控制方式</th><th>想改時找哪裡</th></tr>
 </thead><tbody>
@@ -293,14 +296,14 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <tr><td>Spread</td><td>擴散聲像，對單／雙聲道與插件的效果不同</td></tr>
 </tbody></table></div>
 <p>Meta Spatial Audio 的進階欄位依目前 Building Block 元件而定；先用近／遠、左／右、轉頭測定位，再調衰減。加了空間化並不代表會自動有牆體遮擋或房間混響，需另外的聲學配置。</p>
-<h3 id='section-29'>Editor 聲音從電腦出來</h3>
+<h3 id='section-30'>Editor 聲音從電腦出來</h3>
 <p>先停止 Play。Windows 設定 → 系統 → 音效 → 音量混音程式 → Unity／WalkingBoundaryTest → 輸出，選 Oculus Virtual Audio Device。Quest Link 的「在 VR 中聆聽電腦音訊」也要開。若 Unity 留著舊連線，儲存後重開 Editor。<strong>Audio Mixer 不決定實體輸出裝置。</strong> 正式 Quest 獨立 APK 在頭顯上執行，使用頭顯音訊。</p>
-<h2 id='section-30'>11. 越界全藍與換場</h2>
+<h2 id='section-31'>11. 越界全藍與換場</h2>
 <p>Core 的 Experience Flow 上 <strong>Boundary Outside View</strong>：Solid Color Outside 為開關、Outside Color 為全畫面顏色，Crossing Tolerance 參考 0.005m。它是越過實心邊界後的畫面處理；Reveal Distance 是靠近時顯示網格，兩者不同。</p>
 <p>S3 的邊界會跟著房間轉；合法蹲下穿洞例外，站著穿洞或從洞旁出去仍全藍。白房範圍在 White Room Bounds；若大改白房位置尺寸，這裡也要校正。這些網格不是物理屏障，展場仍要對位真實安全範圍。</p>
 <p>換場選 <strong>Production Scene Flow</strong>：Preload Next 保持開可預載下一章；Fade Seconds 參考 0.25 秒，普通切章節使用淡出入。S2→S3 提前顯示 S3 白房，關門後結束 S2 互動。Inspector 可看目前章節、下一場是否已預載、換場中與上次耗時；耗時是這台電腦的數字，不代表 Quest 也一樣。</p>
 <p>目前 S5 可手動切換查看大樓模型；S4 詳細找門限縮、S5 詳細互動與最後 Passthrough 結尾尚未接完。不要用舊 World_PinkRoom 當新 S3 修改。新增內容 Scene 後還要放入 Build Profiles／Scene List 並接章節資料。</p>
-<h2 id='section-31'>12. 常見問題與排查順序</h2>
+<h2 id='section-32'>12. 常見問題與排查順序</h2>
 <div class="table-scroll"><table><thead>
 <tr><th>現象</th><th>先檢查</th></tr>
 </thead><tbody>
@@ -321,7 +324,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <tr><td>Android SDK not Found 又出現</td><td>是否由 E 槽完整的 Unity 6000.3.15f1 開啟；見 AndroidSDKHubRepair-20261228.md</td></tr>
 </tbody></table></div>
 <p>無頭顯的 Editor 模擬支援方向鍵移動、Q/E 轉向；先點 Game 視窗，<strong>按住 C 蹲下、放開站起</strong>。站高約 1.6m、蹲高約 0.95m，可在 Core → XR Rig 的 Production Rig Simulator 調 Editor Standing Height／Editor Crouch Height。XR 已啟用時，C 不會覆寫真實頭顯追蹤，請本人真的蹲下；這次測試環境 XR 已啟用，因此沒有執行無頭顯 C 鍵分支。鍵盤模擬不能取代實際頭顯的舒適度驗收。</p>
-<h2 id='section-32'>13. 每次大改後怎麼驗收</h2>
+<h2 id='section-33'>13. 每次大改後怎麼驗收</h2>
 <ol>
 <li>從 S1 開始，三邊網格是完整面，接近約 0.3m 出現；待離開後確認該面隱藏縮一次。</li>
 <li>蝴蝶走正確路線且持續拍翅；各門等到它到門前才播動畫。D1/D2/D3 門聲開場播，D4Sound 則等 D4 開完才作為 S2 背景播放。</li>
@@ -338,7 +341,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p>本次新增搖桿／出生點／D2、D4、D7 音訊的 Play 檢查 <strong>38 項通過</strong>，並重新通過 S1→S2→S3 <strong>41 項</strong>回歸檢查。搖桿驗證使用同一移動入口測試位移與追蹤保留；實體手把輸入手感及頭顯耳機定位尚待本人戴上確認。</p>
 <p>後續本次修正已通過 <strong>33 項</strong>拍翅、實際門片姿勢、D4 背景切換、封邊與 D5 進退檢查，並再次通過 <strong>41 項</strong> S3 流程和 <strong>38 項</strong>搖桿／出生點／音訊檢查。D4 關閉及打開的 Editor 相機畫面已檢視；臨時相機已移除，原始素材保留。這些是 Editor 驗證，仍需頭顯確認實際門片距離與聽感。</p>
 <p>草地／白房／蹲洞／暗場這一版另通過 <strong>23 項</strong>檢查，包含全部網格隨房間轉 90&#176;、站立與框邊仍拒絕、1.15m 頭高正常穿洞、Shader 編譯和暗場燈霧設定；草地透明、側牆連續網格與暗場相機畫面也已檢視。</p>
-<h2 id='section-33'>14. 這一版備份與取回方式</h2>
+<h2 id='section-34'>14. 這一版備份與取回方式</h2>
 <p>程式與場景快照：<code>6fea1b78dbd737569b10d09d6aebcd0ceeaa24d4</code>。</p>
 <p>GitHub 備份分支：<a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/s3-butterfly-20261228-113231">backup/s3-butterfly-20261228-113231</a>。此分支另收錄手冊的文件提交；上述 commit 固定指向開始寫手冊前的場景版本。GitHub 的 main 未更新，備份位於獨立分支。</p>
 <p>2026-12-28 加搖桿／移出生點／查新門聲之前，另完成 <a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/before-thumbstick-spawn-audio-20261228-135423">backup/before-thumbstick-spawn-audio-20261228-135423</a>，commit <strong>b7262d0</strong>，包含你新加入的三個音檔與場景設定。</p>
@@ -346,7 +349,7 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p>本次修草地透明、白房格線、蹲洞判定與暗場前，另完成 <a href="https://github.com/ChenPinJhen/WalkingBoundaryTest/tree/backup/before-ground-grid-crawl-dark-20261228-151600">backup/before-ground-grid-crawl-dark-20261228-151600</a>，commit <strong>d556f83</strong>，保留你原來較亮的光照參數與前次門／動畫修正；本機目前已在這個新分支繼續工作。</p>
 <p>想確認備份，可在 GitHub 點檔案與 commit 記錄。要取回比較，建議先在另一個資料夾下載／clone 這個分支，用 Unity Hub 加入副本專案；保留 Git LFS 完整檔案，不只下載到指標文字。先保存手上未提交修改，不要用 reset --hard 去覆蓋正在製作的專案。</p>
 <p>整機重灌後，專案備份包含 Assets、Packages、ProjectSettings、Docs；Unity Editor、Android 模組、Meta Quest Link 與 Windows 音訊路由要另行安裝／設定，Library 可由 Unity 重新產生。</p>
-<h2 id='section-34'>15. 延伸說明</h2>
+<h2 id='section-35'>15. 延伸說明</h2>
 <ul>
 <li><a href="S3Interaction.md">S3 完整互動與欄位</a></li>
 <li><a href="S1S2Interaction.md">S1/S2 互動</a></li>

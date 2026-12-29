@@ -23,6 +23,7 @@ float _S1AtmosphereActive, _S1Background, _S1GridBrightness;
 float4 _S1Ambient, _S1FogColor, _S1Fog, _S1Butterfly, _S1ButterflyColor;
 #include "DoorLights.cginc"
 float4 _S1LightShape;
+float _GuideDoor,_DoorOwner;
 struct InV {float4 pos:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
 struct V {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 w:TEXCOORD1;UNITY_VERTEX_OUTPUT_STEREO};
 V vert(InV a){
@@ -107,7 +108,7 @@ float4 frag(V i):SV_Target{
   float diffuse=wrap+(1-wrap)*saturate(dot(n,toLight/max(.001,distanceToLight)));
   bool background=(_ID>=46 && _ID<=48)||m==6;
   float3 illumination=background ? _S1Background.xxx : _S1Ambient.rgb+_S1ButterflyColor.rgb*falloff*diffuse;
-  if(!background){
+  if(!background && (_GuideDoor<.5 || _DoorOwner<.5 || abs(_GuideDoor-_DoorOwner)<.5)){
    illumination+=doorLights(i.w,(m>=1&&m<=5)?m-1:-1);
   }
   if(_Grid>.5)illumination=max(illumination,_S1GridBrightness.xxx);

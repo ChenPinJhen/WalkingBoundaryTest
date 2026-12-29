@@ -23,6 +23,11 @@ public sealed class S1S2InteractionEditor : Editor
                 Repaint();
             }
         }
+        if(Application.isPlaying)
+        {
+            EditorGUILayout.LabelField("目前門燈",guide.LitDoor==0?"全部啟用":$"D{guide.LitDoor}");
+            Repaint();
+        }
         serializedObject.Update(); DrawPropertiesExcluding(serializedObject,"m_Script","contactWallIds","explorationWallIds","corridorWallIds","d4OpeningId","tvWallId"); serializedObject.ApplyModifiedProperties();
     }
     void OnSceneGUI()

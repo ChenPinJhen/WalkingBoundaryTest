@@ -1484,7 +1484,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.ProductionThumbstickMove
   movementEnabled: 1
-  hand: 0
+  hand: 2
   speed: 0.8
   deadZone: 0.15
   headset: {fileID: 11786316}

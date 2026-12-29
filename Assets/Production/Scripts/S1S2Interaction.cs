@@ -32,6 +32,9 @@ namespace WalkingExperience.Production
         [Min(0.3f)] public float maximumLead = 1.5f;
         public float hoverAmplitude = 0.045f, hoverFrequency = 1.1f;
         public int Contacts { get; private set; }
+        [Tooltip("Play 時只點亮引導中的門。D1～D3 依網格推進，穿過 D4 才點亮 D5。")]
+        public bool sequentialDoorLights=true;
+        public int LitDoor => sequentialDoorLights ? (InCorridor ? 5 : Mathf.Clamp(Contacts+1,1,4)) : 0;
         public bool InCorridor { get; private set; }
         public bool TVTriggered { get; private set; }
         public int GuideIndex { get; private set; }
