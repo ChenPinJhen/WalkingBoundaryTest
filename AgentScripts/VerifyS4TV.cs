@@ -81,7 +81,7 @@ public static class VerifyS4TV
             Check(Quaternion.Angle(stage.transitionAnchor.rotation,doorRotation)<.1f,"Door anchor orientation jumped");
             Check(!SceneManager.GetSceneByPath("Assets/Production/Scenes/World_S1S2.unity").isLoaded,"Old world not unloaded");
             Check(Vector3.Distance(rig.position,rigPosition)<.001f&&Quaternion.Angle(rig.rotation,rigRotation)<.1f,"Physical rig moved during handoff");
-            var vp=s3.sequence.GetComponent<UnityEngine.Video.VideoPlayer>();
+            var vp=s3.sequence.Player;
             Check(vp&&vp.clip==s3.video&&vp.clip.audioTrackCount==1,"Video missing");
             await Until(()=>(vp.isPlaying||s3.sequence.ManualPlayback)&&vp.texture&&vp.time>3,"TV playback");
             Check(tv.sharedMaterial.mainTexture==vp.texture&&tv.sharedMaterial.shader.name=="Walking Experience/CRT Video","Screen texture");
@@ -94,7 +94,7 @@ public static class VerifyS4TV
                   if(s3.sequence.door.enabled)throw new Exception("Early D5 at "+(Time.realtimeSinceStartupAsDouble-began));
                   await Task.Delay(100);
                 }
-                var src=tv.GetComponent<AudioSource>();
+                var src=vp.GetComponent<AudioSource>();
                 System.IO.File.AppendAllText("Temp/TVTest.txt",$"wall {Time.realtimeSinceStartupAsDouble-began:F2} video {vp.time:F2} frame {vp.frame} audio {(src?src.time:0):F2}\\n");
             }
             for(int n=5;n<=30;n+=5)await Watch(n);

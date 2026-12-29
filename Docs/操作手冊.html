@@ -72,8 +72,8 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <tr><td>蝴蝶等待觀眾的距離</td><td>Maximum Lead</td><td>增大後可領先更遠</td></tr>
 <tr><td>蝴蝶到哪裡才開門</td><td>每扇門的 ButterflyApproach 子物件</td><td>移動門前停等點，並確認 Arrival Radius</td></tr>
 <tr><td>白房何時關門</td><td>S1_VR → S2S3 Handoff → Entry Area</td><td>Scene 拖黃色框的位置與尺寸</td></tr>
-<tr><td>D5 關太早</td><td>S2S3 Handoff → Minimum Entry Depth／Entry Hold Seconds</td><td>預設深入 1.2m 並停留 0.6 秒；增加會更晚關</td></tr>
-<tr><td>關門中退回要重開</td><td>S2S3 Handoff → Reopen Distance</td><td>預設退回門後 0.9m 內重開</td></tr>
+<tr><td>D5 關太早</td><td>S2S3 Handoff → Minimum Entry Depth／Entry Hold Seconds</td><td>預設深入 0.8m 並停留 0.6 秒；增加會更晚關</td></tr>
+<tr><td>關門中退回要重開</td><td>S2S3 Handoff → Reopen Distance</td><td>預設退回門後 0.55m 內重開</td></tr>
 <tr><td>白房關門後等多久</td><td>S3 Content → S3 Experience → White Room Wait Seconds</td><td>秒數增加，等更久</td></tr>
 <tr><td>白房改播影片</td><td>S3 Experience → Video</td><td>放入 VideoClip；非空時等影片結束</td></tr>
 <tr><td>S3 蝴蝶路線</td><td>S3 Experience 的 8 個路點</td><td>Scene 拖帶名稱的移動控制柄</td></tr>
@@ -156,20 +156,20 @@ main{max-width:1160px;margin-left:290px;padding:42px 50px 80px;background:#fff;m
 <p>路點放在可旋轉世界下，會一起旋轉。改路線後，要完整看一次 0&#176; 與 90&#176; 預覽，確定洞口點沒有飛入實心牆。</p>
 <h2 id='section-17'>6. 白房關門、等待與 S3 交接</h2>
 <p><strong>白房與電視請在 World_S3 編輯。</strong> 進入 S2 走廊時，程式會將預載的 S3 依 D5 對位，提前顯示 S3_VR 下的 WhiteRoom、TV 和 Door05，並隱藏 S2 的舊白房。D5 一開就看得到電視，關門後沿用同一組物件。編輯模式單獨看 World_S1S2 仍會看到原本的白房。</p>
-<p>想改電視位置，請在停止 Play 後開啟 World_S3，選 S3_VR → TV 移動整組。白房光線使用 World_S3 的 S1S2 Atmosphere → Door Lights → D5。S2 的 D5 動畫仍控制進門和退回。門完全關上才卸載 S2，開始 S3 的影片或等待倒數。</p>
+<p>想改電視位置，請在停止 Play 後開啟 World_S3，選 S3_VR → TV 移動整組。白房光線使用 World_S3 的 S1S2 Atmosphere → Door Lights → D5。S2 的 D5 動畫仍控制進門和退回。D5 開始開門就啟動影片，門完全關上才卸載 S2。沒有影片才在關門後開始等待倒數。</p>
 <p><a href="images/Room-Door.png">從走廊看進白房</a>　<a href="images/Room-Enter.png">剛進門</a>　<a href="images/Room-Closed.png">關門後</a></p>
 <p>S1_VR 的 <strong>S2S3 Handoff → Entry Area</strong> 是黃色關門區域；框的位置以 D5 門為座標，Z 正方向朝白房內部。只有已進 S2、D5 開完、頭顯進框，且符合下列深度與停留條件，才開始關門。</p>
 <div class="table-scroll"><table><thead>
 <tr><th>欄位</th><th>目前參考值</th><th>怎麼調</th></tr>
 </thead><tbody>
-<tr><td>Minimum Entry Depth</td><td>1.2m</td><td>頭顯至少深入門後這段距離；增加可多預留身體空間</td></tr>
+<tr><td>Minimum Entry Depth</td><td>0.8m</td><td>頭顯至少深入門後這段距離；增加可多預留身體空間</td></tr>
 <tr><td>Entry Hold Seconds</td><td>0.6s</td><td>必須連續停留；未達條件或退回會重新計時</td></tr>
-<tr><td>Reopen Distance</td><td>0.9m</td><td>關門期間退回此深度內會重開；保持小於關門深度</td></tr>
+<tr><td>Reopen Distance</td><td>0.55m</td><td>關門期間退回此深度內會重開；保持小於關門深度</td></tr>
 </tbody></table></div>
 <p>Scene 綠框是開始計時的深度，紅框是退回重開的深度；Play 中 Inspector 會顯示實際深入門後距離與停留秒數。重開不會重設 S1/S2 進度，門完全關妥後才交接 S3。這是以頭顯位置預留身體餘量，並非全身追蹤；請戴頭顯確認展場的門片掃過範圍。若你把黃色區域縮得比綠線還淺，將永遠無法滿足關門條件。</p>
 <p>關門後 S3 以門框座標接上，XR Rig 不重建、不移動真實追蹤位置。門框若明顯跳動，先查 D5 模型、Door Anchor 與 S3 Transition Anchor 的對位；不要靠移動 CenterEyeAnchor 補誤差。</p>
-<p>D5 關好後，S3 Experience → Video 會播放 <strong>LIMIT_TV.mp4</strong>，約 66 秒，播完再開門。這是原 MOV 的 1440&#215;1080、24 fps 播放副本。要改成純等待，清空 Video 再調 White Room Wait Seconds。S3Sequence 的 Preview Seconds 由正式控制器覆寫。</p>
-<p>畫面貼在 S3_VR → TV → TV_Screen 原曲面。LimitTV 材質的 Brightness 控制螢幕亮度。正常播放用影片內的聲音。如果播放器無法自行前進，S3Sequence 會使用對應的 LIMIT_TV_Audio 音軌推進畫面。換片時請同步更換 Fallback For 和 Fallback Audio，否則新片不會套用這組備援。</p>
+<p>S3 Experience → Video 指定的 <strong>LIMIT_TV.mp4</strong> 從 D5 開始開門時循環播放，每輪約 66 秒。退回重開和 S2 換到 S3 都沿用同一播放器。關門後等當輪播完就開往粉色走廊，電視繼續循環，走入粉色走廊後停止。這是原 MOV 的 1440&#215;1080、24 fps 播放副本。要改成純等待，清空 Video 再調 White Room Wait Seconds。S3Sequence 的 Preview Seconds 由正式控制器覆寫。</p>
+<p>畫面貼在 S3_VR → TV → TV_Screen 原曲面。在 Assets → Production → Materials → S3，選 LimitTV 的 Brightness 調影像亮度，Screen Glow 調暗部自發光。選 WhiteGrid 的 Grid Half Width 調線條粗細，Grid Blue 調藍線顏色，TV Reflected Light 調電視附近牆面與地面的藍光。正常播放用影片內的聲音。如果播放器無法自行前進，S3Sequence 會使用對應的 LIMIT_TV_Audio 音軌推進畫面。換片時請同步更換 Fallback For 和 Fallback Audio，否則新片不會套用這組備援。</p>
 <p><a href="images/Room-TVmid.png">電視播放預覽</a></p>
 <h2 id='section-18'>7. S3 房間旋轉與蹲洞</h2>
 <h3 id='section-19'>不用 Play 就能看轉完的位置</h3>

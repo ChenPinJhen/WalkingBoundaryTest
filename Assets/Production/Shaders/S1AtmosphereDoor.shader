@@ -62,7 +62,9 @@ float4 frag(V i):SV_Target{
  if(!show)discard;
  }
  if((_ID>=46 && _ID<=48)||m==6){
- if(insideGate(3,eye)||insideGate(1,eye)||insideGate(0,eye)||insideGate(2,eye)||thru(0,eye,i.w)||thru(1,eye,i.w)||thru(2,eye,i.w)||thru(3,eye,i.w)||insideGate(4,eye))discard;
+ // From the passage, clip the meadow to the doorway in reverse.
+ if(insideGate(1,eye) && !thru(1,i.w,eye))discard;
+ if(insideGate(3,eye)||insideGate(0,eye)||insideGate(2,eye)||thru(0,eye,i.w)||thru(1,eye,i.w)||thru(2,eye,i.w)||thru(3,eye,i.w)||insideGate(4,eye))discard;
  float3 a2=loc(1,eye),b2=loc(1,i.w);
  if(a2.z<0 && b2.z>-.8 && b2.z>a2.z && thru(1,eye,eye+30*(i.w-eye)))discard;
  }

@@ -13,10 +13,10 @@ namespace WalkingExperience.Production
         public Bounds entryArea = new(new Vector3(-.32f,1.25f,1.25f),new Vector3(2.5f,2.5f,1.8f));
         [Header("頭顯進房後預留身體空間")]
         [Min(.1f),Tooltip("頭顯至少深入門後幾公尺，才開始計算停留時間。")]
-        public float minimumEntryDepth=1.2f;
+        public float minimumEntryDepth=.8f;
         [Min(0f)] public float entryHoldSeconds=.6f;
         [Min(0f),Tooltip("關門中頭顯退回這段距離以內，會重新開門。應小於 Minimum Entry Depth。")]
-        public float reopenDistance=.9f;
+        public float reopenDistance=.55f;
         public int nextChapterIndex = 1;
         public bool Started { get; private set; }
         public float EntryHoldProgress { get; private set; }

@@ -31,6 +31,20 @@ public static class VerifyOrderedDoors
         s.speed=10;s.maximumLead=100;probe.transform.position=b.transform.TransformPoint(new Vector3(-.5f,1.6f,0));
         try{
             var a=flow.ActiveStage.GetComponentInChildren<S1S2Atmosphere>();
+            void Capture(string name,Vector3 eye,Vector3 aim)
+            {
+                var go=new GameObject("Room probe");
+                var c=go.AddComponent<Camera>();c.fieldOfView=84;c.nearClipPlane=.02f;
+                go.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().allowXRRendering=false;
+                var rt=RenderTexture.GetTemporary(640,440,24);
+                var prev=RenderTexture.active;
+                var tex=new Texture2D(640,440,TextureFormat.RGB24,false);
+                try{
+                    go.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim-eye));
+                    c.targetTexture=rt;c.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,640,440),0,0);tex.Apply();
+                    System.IO.File.WriteAllBytes("Temp/Check-"+name+".png",tex.EncodeToPNG());
+                }finally{c.targetTexture=null;RenderTexture.active=prev;RenderTexture.ReleaseTemporary(rt);UnityEngine.Object.Destroy(tex);UnityEngine.Object.Destroy(go);}
+            }
             void Lights(int id){
                 var gr=Shader.GetGlobalVectorArray("_DoorGroups");
                 int n=a.doorLights.Count(d=>d.slot==id-1&&!d.disabled&&d.intensity>0);
@@ -71,6 +85,10 @@ public static class VerifyOrderedDoors
                 await Until(()=>s.doors[i].IsOpen,"D"+(i+1)+" opening");
                 var wall=b.walls.Single(w=>w.id==s.contactWallIds[i]);var p=b.Origin(wall,b.CompletedSteps)+wall.Along*wall.Length*.5f+Vector3.up*1.6f;
                 if(i==1){
+                    var anchor=s.gates.gates[1];
+                    Vector3 View(float z)=>anchor.TransformPoint(new Vector3(0,1.46f,z));
+                    Capture("D2inside",View(1.1f),View(-2)-Vector3.up*.8f);
+                    Capture("D2out",View(-.05f),View(-2)-Vector3.up*.8f);
                     Check(!s.gates.gates[1].Find("D2 門前觸發網格"),"duplicate grid");
                     float[] lens={4.8f,3,1.2f,2.6f,6,5.6f};
                     for(int k=0;k<6;k++){
@@ -116,20 +134,33 @@ public static class VerifyOrderedDoors
             probe.transform.position=b.transform.TransformPoint(crossing+wall4.Inward*.08f);await Frames(1);probe.transform.position=b.transform.TransformPoint(crossing-wall4.Inward*.08f);await Frames();
             Check(s.InCorridor,"Open D4 crossing did not enter S2");Lights(5);
             await Until(()=>s.doors[4].IsOpen,"D5 opening");
+            var seq=UnityEngine.Object.FindObjectsByType<S3Experience>(FindObjectsInactive.Include,FindObjectsSortMode.None).Single().sequence;
+            await Until(()=>seq.Player && seq.Player.texture && seq.Player.time>2,"no early playback");
+            var player=seq.Player;
+            Check(player.isLooping && !handoff.Started && !seq.isActiveAndEnabled,"early TV missing");
+            var t0=player.time;
             Vector3 At(float depth)=>handoff.doorAnchor.TransformPoint(new Vector3(-.32f,1.6f,depth));
+            Capture("entrance",At(.08f),seq.screen.bounds.center);
             probe.transform.position=At(.45f);await Seconds(.9f);Check(!handoff.Started,"D5 closes when only head is through doorway");
-            probe.transform.position=At(1.35f);await Seconds(.25f);Check(!handoff.Started,"D5 ignores entry dwell time");
+            probe.transform.position=At(.85f);await Seconds(.25f);Check(!handoff.Started,"D5 ignores entry dwell time");
             probe.transform.position=At(.45f);await Frames();Check(handoff.EntryHoldProgress<.05f,"Leaving entry did not reset dwell");
-            probe.transform.position=At(1.35f);await Until(()=>handoff.Started,"Deep-entry close start");
+            probe.transform.position=At(.85f);await Until(()=>handoff.Started,"Deep-entry close start");
             await Frames(1);probe.transform.position=At(.5f);await Until(()=>!handoff.Started&&s.doors[4].IsOpen,"Retreat did not reopen D5");
             Check(s.enabled&&s.InCorridor&&s.Contacts==3,"Reopening D5 reset S1/S2 interaction");
             Check(flow.CurrentIndex==0,"Retreat incorrectly switched chapter");Lights(5);
-            probe.transform.position=At(1.4f);await Until(()=>flow.CurrentIndex==1&&!flow.Busy,"Safe D5 close and S3 handoff");
+            probe.transform.position=At(.84f);await Until(()=>flow.CurrentIndex==1&&!flow.Busy,"Safe D5 close and S3 handoff");
             Check(!audio,"Previous S1/S2 content was not unloaded");
             var s3=UnityEngine.Object.FindFirstObjectByType<S3Experience>();Wings(s3.butterfly);
             Check(UnityEngine.Object.FindObjectsByType<OVRCameraRig>(FindObjectsSortMode.None).Length==1,"Duplicated tracked rig");
             Check(Shader.GetGlobalFloat("_GuideDoor")==0,"S3 lights filtered");
-            return $"PASS {checks} checks: dual stick, D1-D5 group gating, S3 lighting reset, flap motion after repeated cycles in S1 and S3; actual closed→open D4 leaf motion, no early crossing, side/header surrounds, background switches only after opening, D5 depth/dwell/retreat reopening without reset, safe S3 handoff.";
+            Check(seq.Player==player && player.time>=t0,"TV reset");
+            Capture("room",probe.transform.position,seq.screen.bounds.center);
+            var loopStart=Time.realtimeSinceStartup;
+            while(seq.Loops==0 && Time.realtimeSinceStartup-loopStart<85)await Task.Delay(120);
+            Check(seq.Loops==1,"No loop");
+            await Until(()=>s3.CurrentStep==S3Experience.Step.EnterPinkHall,"D5 reopen");
+            Check(player && player.time<15 && player.time>0 && seq.screen.sharedMaterial.mainTexture==player.texture,"loop stopped");
+            return $"PASS at {player.time} manual={seq.ManualPlayback}  {checks} checks: dual stick, D1-D5 group gating, S3 lighting reset, flap motion after repeated cycles in S1 and S3; actual closed→open D4 leaf motion, no early crossing, side/header surrounds, background switches only after opening, D5 depth/dwell/retreat reopening without reset, safe S3 handoff.";
         }finally{flow.headset=realHead;if(b)b.headset=realHead;foreach(var x in UnityEngine.Object.FindObjectsByType<S3Experience>(FindObjectsInactive.Include,FindObjectsSortMode.None))x.headset=realHead;UnityEngine.Object.Destroy(probe);}
     }
 }

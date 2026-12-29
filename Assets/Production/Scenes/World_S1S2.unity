@@ -3995,9 +3995,9 @@ MonoBehaviour:
   entryArea:
     m_Center: {x: -0.32, y: 1.25, z: 1.25}
     m_Extent: {x: 1.25, y: 1.25, z: 0.9}
-  minimumEntryDepth: 1.2
+  minimumEntryDepth: 0.8
   entryHoldSeconds: 0.6
-  reopenDistance: 0.9
+  reopenDistance: 0.55
   nextChapterIndex: 1
 --- !u!95 &1629081747 stripped
 Animator:

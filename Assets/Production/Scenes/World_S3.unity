@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 1.2
   m_LinearFogEnd: 4.5
-  m_AmbientSkyColor: {r: 0.0032150939, g: 0.0006490849, b: 0.00083684153, a: 0.012}
+  m_AmbientSkyColor: {r: 0.0002679245, g: 0.000054090415, b: 0.000069736794, a: 0.001}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -8452,16 +8452,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8beacab553939bf42b194f9d8d43103f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WalkingExperience.Production.S1S2Atmosphere
-  worldBrightness: 0.012
+  worldBrightness: 0.001
   ambientTint: {r: 0.2679245, g: 0.05409041, b: 0.06973679, a: 1}
-  backgroundBrightness: 0.002
+  backgroundBrightness: 0.001
   modelGridBrightness: 0.02
   mainLightIntensity: 0
   fogEnabled: 1
   fogColor: {r: 0.004, g: 0.007, b: 0.012, a: 1}
   fogStart: 1.2
   fogEnd: 4.5
-  emissionMultiplier: 1.25
+  emissionMultiplier: 2
   emissionTint: {r: 1, g: 0.93351656, b: 0.6622641, a: 1}
   butterflyLightColor: {r: 0.6251406, g: 0.97735846, b: 0.9698109, a: 1}
   butterflyLightIntensity: 2.85
@@ -8514,7 +8514,7 @@ MonoBehaviour:
     disabled: 0
     falloff: 3
     anchor: {fileID: 746691489}
-    localOffset: {x: 0, y: 1, z: -0.38}
+    localOffset: {x: 0, y: 1, z: -0.57}
     color: {r: 1, g: 0.7, b: 0.46, a: 1}
     intensity: 0.65
     range: 2.5

@@ -12,12 +12,19 @@ namespace WalkingExperience.Production
         readonly MaterialPropertyBlock lighting = new();
         readonly S1S2Atmosphere atmosphere;
         readonly Transform guide;
+        readonly S3Experience experience;
+        readonly ProductionStage playbackHost;
+        readonly ButterflyDoorGate gate;
+        bool requested;
         readonly Quaternion restRotation;
         readonly Vector3 restPosition;
 
         public S3WhiteRoomEntrance(ProductionStage stage,S2S3Handoff handoff)
         {
             var s3=stage.GetComponentInChildren<S3Experience>(true);
+            experience=s3;
+            playbackHost=stage;
+            gate=handoff.doorGate;
             model=s3.sequence.transform;
             var door=s3.sequence.door.transform;
             parts=new[]{model.Find("WhiteRoom"),s3.sequence.screen.transform.parent,door};
@@ -44,6 +51,12 @@ namespace WalkingExperience.Production
         public void Sync()
         {
             if(!leaf||!sourceLeaf||!atmosphere)return;
+            if(!requested && gate && gate.Started && experience.video)
+            {
+                requested=true;
+                experience.sequence.video=experience.video;
+                experience.sequence.StartTelevision(playbackHost);
+            }
             leaf.SetPositionAndRotation(sourceLeaf.position,sourceLeaf.rotation);
             atmosphere.WhiteRoomLighting(lighting,guide.position);
             foreach(var r in surfaces)r.SetPropertyBlock(lighting);

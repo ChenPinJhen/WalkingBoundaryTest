@@ -3,7 +3,8 @@ Properties {
  [MainTexture] _MainTex("Video",2D)="black"{}
  [MainColor] _Color("Tint",Color)=(1,1,1,1)
  _ScreenAspect("Screen width / height",Float)=1.21
- _Gain("Brightness",Range(0,3))=1
+ _Gain("Brightness",Range(0,5))=1.8
+ _Glow("Screen glow",Range(0,.4))=.055
 }
 SubShader {
  Tags { "RenderType"="Opaque" }
@@ -16,7 +17,7 @@ SubShader {
  #include "UnityCG.cginc"
  sampler2D _MainTex;
  float4 _MainTex_TexelSize, _Color;
- float _ScreenAspect,_Gain;
+ float _ScreenAspect,_Gain,_Glow;
  struct Input {float4 vertex:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
  struct Output {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_OUTPUT_STEREO};
  Output vert(Input v){
@@ -28,7 +29,8 @@ SubShader {
  float2 uv=(i.uv-.5)*max(1,float2(1/ratio,ratio))+.5;
  float2 edge=min(uv,1-uv);
  float mask=step(0,min(edge.x,edge.y));
- return half4(tex2D(_MainTex,saturate(uv)).rgb*_Gain*mask*_Color.rgb,1);
+ float3 image=tex2D(_MainTex,saturate(uv)).rgb;
+ return half4((image*_Gain+float3(.48,.76,1)*_Glow)*mask*_Color.rgb,1);
  }
  ENDCG
  }

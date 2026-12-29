@@ -4,6 +4,9 @@ Properties {
  _Color ("Tint",Color)=(1,1,1,1)
  _Mode ("0 surface, 1 tile, 2 tunnel, 3 hall",Float)=0
  _Glow ("Brightness",Range(0,4))=1
+ _LineWidth ("Grid half width",Range(.004,.05))=.019
+ _LineColor ("Grid blue",Color)=(.08,.28,.96,1)
+ _TVSpill ("TV reflected light",Range(0,1))=.28
  _Dark ("Dark level",Range(0,0.4))=0.014
 }
 SubShader {
@@ -37,7 +40,7 @@ float3 apertureLight(float3 p,float3 q,float2 aa){
  struct app {float4 vertex:POSITION; float3 normal:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
  struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 n:TEXCOORD1;float3 p:TEXCOORD2;float3 w:TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO};
  float _S1AtmosphereActive,_S1GridBrightness;float4 _S1Ambient,_S1Butterfly,_S1ButterflyColor,_S1Fog,_S1FogColor,_S1LightShape;
- sampler2D _MainTex;float4 _Color;float _Glow,_Mode,_Dark;
+ sampler2D _MainTex;float4 _Color,_LineColor,_TVCenter;float _LineWidth,_TVSpill;float _Glow,_Mode,_Dark;
  v2f vert(app v){
  v2f o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_OUTPUT(v2f,o);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
  o.pos=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.n=UnityObjectToWorldNormal(v.normal);o.p=v.vertex.xyz;o.w=mul(unity_ObjectToWorld,v.vertex).xyz;return o;}
@@ -46,10 +49,12 @@ float3 apertureLight(float3 p,float3 q,float2 aa){
  float3 c=tex2D(_MainTex,i.uv).rgb*_Color.rgb;float3 albedo=c;
  float3 n=normalize(i.n);
  float diffuse=.4+.6*saturate(dot(n,normalize(float3(-.4,.75,.41))));
+ float tileMask=0;
  if(_Mode==1){
  float2 edge=abs(frac(i.uv+.5)-.5);float2 w=max(fwidth(i.uv),.0001);
- float2 grid=smoothstep(.008-w*.48,.008+w*.48,edge);
- c=lerp(float3(.095,.21,.86),c,min(grid.x,grid.y))*(.83+.16*abs(n.y));
+ float2 grid=smoothstep(_LineWidth-w*.5,_LineWidth+w*.5,edge);
+ tileMask=1-min(grid.x,grid.y);
+ c*=.83+.16*abs(n.y);
  }else if(_Mode==2){
  float3 p=i.p;float bands=sin(33*p.y+7*sin(11*p.x)+5*sin(17*p.z));
  c*= _Dark*(.63+.37*diffuse)*(.90+.10*bands);
@@ -92,6 +97,13 @@ float3 apertureLight(float3 p,float3 q,float2 aa){
   float fog=saturate((length(_WorldSpaceCameraPos-i.w)-_S1Fog.x)/max(.1,_S1Fog.y))*_S1Fog.z;
   result=lerp(result,_S1FogColor.rgb,hall?fog*.38:fog);
   if(hall && (abs(p.z)<.06||abs(q.z)<.06))result+=apertureLight(p,q,aa)*(1-.2*fog);
+ }
+ if(_Mode==1){
+  float spill=saturate(1-distance(_TVCenter.xyz,i.w)/1.45);
+  result=max(result,c*.68);
+  result+=float3(.32,.68,1)*spill*spill*_TVCenter.w*_TVSpill;
+  // Preserve the blue even when D5 or the guide washes over the wall.
+  result=lerp(result,_LineColor.rgb,tileMask);
  }
  return half4(result,1);}
  ENDCG
